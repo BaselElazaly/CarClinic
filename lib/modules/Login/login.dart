@@ -7,6 +7,8 @@ import 'package:cars_project/shared/styles/styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
+import '../../layout/AppLayout.dart';
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -223,7 +225,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         child: child,
                                       );
                                     },
-                                    pageBuilder: (context, animation, secondaryAnimation) => BoardinaScreen(),
+                                    pageBuilder: (context, animation, secondaryAnimation) => AppLayout(),
                                   ),
                                 );
                               }

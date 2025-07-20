@@ -53,6 +53,11 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         scaffoldBackgroundColor: Colors.white,
         fontFamily: 'GE',
+        textSelectionTheme:  TextSelectionThemeData(
+          cursorColor: Color(0xFF64748B), // لون المؤشر
+          selectionColor: Color(0xFF64748B).withOpacity(0.3), // لون التحديد
+          selectionHandleColor: Color(0xFF64748B), // لون handles التحديد
+        ),
       ),
       debugShowCheckedModeBanner: false,
       home: SplashScreen(),
