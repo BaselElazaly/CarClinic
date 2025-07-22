@@ -98,6 +98,19 @@ class AppCubit extends Cubit<AppStates> {
 
   void changeCalculateByLocation(bool value) {
     isCalculateByLocation = value;
+    if (!value) {
+      selectedGovernorate = null;
+      selectedDistrict = null;
+    }
+    emit(ChangeFilterState());
+  }
+
+  void clearFilters() {
+    isAnnounceEvaluation = false;
+    isVisitCompleted = false;
+    isCalculateByLocation = false;
+    selectedGovernorate = null;
+    selectedDistrict = null;
     emit(ChangeFilterState());
   }
 

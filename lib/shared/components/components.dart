@@ -367,7 +367,6 @@ Widget defaultDropdownField({
         ),
       if (isHeadText)
         const SizedBox(height: 5),
-
       FormField<String>(
         initialValue: selectedValue,
         validator: validator,
@@ -391,7 +390,7 @@ Widget defaultDropdownField({
                   textDirection: TextDirection.rtl,
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
-                      value: field.value,
+                      value: items.contains(field.value) ? field.value : null,
                       isExpanded: true,
                       hint: Text(
                         hintText,
