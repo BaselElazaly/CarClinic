@@ -267,6 +267,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           SizedBox(height: 16,),
                           defaultDropdownField(
                               context: context,
+                              isHeadText: true,
                               selectedValue: selectedGovernorate,
                               items: districtsByGovernorate.keys.toList(),
                               headText: 'المحافظة',
@@ -280,6 +281,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           SizedBox(height: 16,),
                           defaultDropdownField(
                               context: context,
+                              isHeadText: true,
                               selectedValue: selectedDistrict,
                               items: selectedGovernorate != null
                                   ? districtsByGovernorate[selectedGovernorate!]!

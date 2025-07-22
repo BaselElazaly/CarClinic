@@ -9,6 +9,7 @@ import 'package:flutter_svg/svg.dart';
 
 import '../../models/services_data.dart';
 import '../../modules/Services/service_detail.dart';
+import '../cubit/cubit.dart';
 
 class EnglishDigitsOnlyFormatter extends TextInputFormatter {
   @override
@@ -346,15 +347,27 @@ Widget defaultDropdownField({
   required String headText,
   required String? Function(String?)? validator,
   required void Function(String?) onChanged,
+  required bool isHeadText,
+  String hintText = '',
 }) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Directionality(
-        textDirection: TextDirection.rtl,
-        child: Row(children: [Text(headText, style: StyleManager.primeStyle)]),
-      ),
-      const SizedBox(height: 5),
+      if (isHeadText)
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: Row(
+            children: [
+              Text(
+                headText,
+                style: StyleManager.primeStyle,
+              ),
+            ],
+          ),
+        ),
+      if (isHeadText)
+        const SizedBox(height: 5),
+
       FormField<String>(
         initialValue: selectedValue,
         validator: validator,
@@ -381,15 +394,15 @@ Widget defaultDropdownField({
                       value: field.value,
                       isExpanded: true,
                       hint: Text(
-                        '',
+                        hintText,
                         style: StyleManager.primeStyle.copyWith(
-                          fontSize: 12,
-                          color: Colors.grey,
+                          fontSize: 16,
+                          color: ColorManager.primeColor,
                         ),
                       ),
                       icon: Padding(
                         padding: const EdgeInsets.only(left: 10),
-                        child: const Icon(
+                        child: Icon(
                           Icons.keyboard_arrow_down,
                           color: Color(0xFF475569),
                         ),
@@ -400,21 +413,20 @@ Widget defaultDropdownField({
                         field.didChange(val);
                         onChanged(val);
                       },
-                      items:
-                          items.map((item) {
-                            return DropdownMenuItem<String>(
-                              value: item,
-                              child: Padding(
-                                padding: const EdgeInsets.only(right: 10),
-                                child: Text(
-                                  item,
-                                  style: StyleManager.primeStyle.copyWith(
-                                    fontSize: 14,
-                                  ),
-                                ),
+                      items: items.map((item) {
+                        return DropdownMenuItem<String>(
+                          value: item,
+                          child: Padding(
+                            padding: const EdgeInsets.only(right: 10),
+                            child: Text(
+                              item,
+                              style: StyleManager.primeStyle.copyWith(
+                                fontSize: 14,
                               ),
-                            );
-                          }).toList(),
+                            ),
+                          ),
+                        );
+                      }).toList(),
                       menuMaxHeight: 200,
                     ),
                   ),
@@ -450,6 +462,7 @@ Widget defaultDropdownField({
       ),
     ],
   );
+
 }
 
 Widget serviceCenterCard({
@@ -642,8 +655,6 @@ Widget serviceCenterBuilder() => BuildCondition(
       ),
 );
 
-
-// Service Card Widget Function
 Widget serviceCard({
   required String iconPath,
   required String title,
@@ -678,7 +689,6 @@ Widget serviceCard({
               iconPath,
               width: 24, // كان 32
               height: 24, // كان 32
-              // في حالة عدم وجود الايقونة هنعرض ايقونة افتراضية
               placeholderBuilder:
                   (BuildContext context) =>
                   Icon(Icons.build, size: 24, color: Colors.grey[600]), // كان 35
@@ -687,7 +697,7 @@ Widget serviceCard({
         ),
         // النص - صغرنا الخط
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Text(
             title,
             textAlign: TextAlign.center,
@@ -706,7 +716,6 @@ Widget serviceCard({
   ),
 );
 
-// Service Card Builder Widget Function
 Widget serviceCardBuilder(BuildContext context) => GridView.builder(
   shrinkWrap: true,
   physics: const NeverScrollableScrollPhysics(),
@@ -723,8 +732,8 @@ Widget serviceCardBuilder(BuildContext context) => GridView.builder(
       iconPath: service['iconPath']!,
       title: service['title']!,
       onTap: () {
-        Navigator.push(
-          context,
+        AppCubit.get(context).changeNavBarIndex(1);
+        AppCubit.get(context).navigatorKey.currentState?.push(
           MaterialPageRoute(
             builder: (context) => ServiceDetailScreen(
               serviceName: service['title']!,
@@ -735,3 +744,112 @@ Widget serviceCardBuilder(BuildContext context) => GridView.builder(
     );
   },
 );
+
+Widget servicesList({
+  required String serviceName,
+  Function()? onTap,
+}) => InkWell(
+  onTap: onTap,
+  child: Container(
+    width: double.infinity,
+    height: 48,
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(8),
+      boxShadow:  [
+        BoxShadow(
+          color: Color(0xFF9A9A9A).withOpacity(0.25),
+          spreadRadius: 0,
+          blurRadius: 4,
+          offset: const Offset(0, 0),
+        ),
+      ],
+    ),
+    child: Padding(
+      padding: const EdgeInsets.only(right: 20, left: 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              serviceName,
+              style: StyleManager.primeStyle.copyWith(fontSize: 12),
+            ),
+          ),
+          Icon(Icons.arrow_forward_ios, size: 24, color: ColorManager.primeColor,),
+        ],
+      ),
+    ),
+  ),
+);
+
+Widget servicesListBuilder() => BuildCondition(
+  condition: true,
+  builder:
+      (context) => ListView.separated(
+    clipBehavior: Clip.none,
+    shrinkWrap: true,
+    scrollDirection: Axis.vertical,
+    physics: BouncingScrollPhysics(),
+    itemBuilder:
+        (context, index) {
+        return servicesList(
+            serviceName: servicesListData[index],
+            onTap: () {
+              AppCubit.get(context).navigatorKey.currentState?.push(
+                MaterialPageRoute(
+                  builder: (context) => ServiceDetailScreen(
+                    serviceName: servicesListData[index],
+                  ),
+                ),
+              );
+            },
+          );},
+    separatorBuilder: (context, index) => SizedBox(height: 10),
+    itemCount: servicesListData.length,
+  ),
+  fallback:
+      (context) => Center(
+    child: CircularProgressIndicator(color: ColorManager.primeColor),
+  ),
+);
+
+Widget buildCheckboxTile(String title, bool value, ValueChanged<bool?> onChanged) {
+  return Container(
+    margin: EdgeInsets.only(bottom: 8),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: TextStyle(
+              fontSize: 20,
+              color: Colors.white,
+              fontWeight: FontWeight.w500,
+            ),
+            textAlign: TextAlign.right,
+          ),
+        ),
+        SizedBox(width: 12),
+        Transform.scale(
+          scale: 1.1,
+          child:Checkbox(
+            value: value,
+            checkColor: ColorManager.primeColor,
+            visualDensity: VisualDensity(horizontal: -4),
+            side: BorderSide(
+              color: Colors.white,
+              width: 1.5,
+            ),
+            fillColor: WidgetStateProperty.resolveWith<Color>((states) {
+              if (states.contains(WidgetState.selected)) {
+                return Colors.white;
+              }
+              return ColorManager.primeColor;
+            }),
+            onChanged: onChanged
+          ),
+        ),
+      ],
+    ),
+  );
+}

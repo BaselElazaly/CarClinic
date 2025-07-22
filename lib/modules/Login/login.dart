@@ -212,7 +212,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           loginButton(
                             onTap: () {
                               if (formkey.currentState?.validate() ?? false) {
-                                Navigator.push(
+                                Navigator.pushReplacement(
                                   context,
                                   PageRouteBuilder(
                                     transitionDuration: Duration(milliseconds: 300),

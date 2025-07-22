@@ -1,4 +1,14 @@
+import 'dart:developer';
+
+import 'package:cars_project/modules/Home/home.dart';
+import 'package:cars_project/modules/Services/servicesScreen.dart';
+import 'package:cars_project/shared/cubit/states.dart';
+import 'package:cars_project/shared/styles/styles.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../shared/components/components.dart';
+import '../../shared/cubit/cubit.dart';
 
 class ServiceDetailScreen extends StatelessWidget {
   final String serviceName;
@@ -10,80 +20,75 @@ class ServiceDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        title: Text(
-          serviceName,
-          style: const TextStyle(
-            color: Colors.black87,
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.black87),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.construction,
-              size: 80,
-              color: Colors.grey[400],
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'صفحة $serviceName',
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'محتوي الصفحة هنا...',
-              style: TextStyle(
-                fontSize: 16,
-                color: Colors.grey[600],
-              ),
-            ),
-            const SizedBox(height: 30),
-            ElevatedButton(
-              onPressed: () {
-                // هنا ممكن تحط اي اكشن خاص بالخدمة
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('تم اختيار خدمة: $serviceName'),
-                    backgroundColor: Colors.green,
-                  ),
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blue,
-                padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-              child: const Text(
-                'طلب الخدمة',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
+    return BlocConsumer<AppCubit, AppStates>(
+        listener: (context, state) {},
+        builder: (context, state) {
+          var cubit = AppCubit.get(context);
+          return Scaffold(
+            body: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Column(
+                  children: [
+                    SizedBox(height: 20,),
+                    Row(children: [
+                      Expanded(
+                        child: Text(
+                          'الخدمات',
+                          style: StyleManager.primeStyle.copyWith(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700
+                          ),
+                        ),
+                      ),
+                      InkWell(
+                        onTap: (){
+                          cubit.changeNavBarIndex(1);
+                          Navigator.push(
+                            context,
+                            PageRouteBuilder(
+                              transitionDuration: Duration(milliseconds: 300),
+                              transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                                return FadeTransition(
+                                  opacity: CurvedAnimation(
+                                    parent: animation,
+                                    curve: Curves.easeOut,
+                                  ),
+                                  child: child,
+                                );
+                              },
+                              pageBuilder: (context, animation, secondaryAnimation) => ServicesScreen(),
+                            ),
+                          );
+                        },
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            CircleAvatar(
+                              radius: 16,
+                              backgroundColor: Color(0xFFF1F5F9),
+                            ),
+                            Icon(Icons.arrow_forward, size: 20, color: Color(0xFF475569),)
+                          ],
+                        ),
+                      ),
+                    ],),
+                    SizedBox(height: 30,),
+                    Text(
+                      serviceName,
+                      style: StyleManager.primeStyle.copyWith(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700
+                      ),
+                    ),
+                    SizedBox(height: 10,),
+                    serviceCenterBuilder()
+                  ],
                 ),
               ),
             ),
-          ],
-        ),
-      ),
+          );
+    },
     );
   }
 }

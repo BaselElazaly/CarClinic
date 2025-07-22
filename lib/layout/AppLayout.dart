@@ -21,46 +21,46 @@ class AppLayout extends StatelessWidget {
         return Directionality(
           textDirection: TextDirection.rtl,
           child: Scaffold(
-            body: cubit.screens[cubit.currentIndex],
-            bottomNavigationBar: Stack(
-              children: [
-                Container(
-                  height: 80,
-                  decoration: BoxDecoration(
-                    color: ColorManager.primeColor, // ColorManager.primeColor
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 8,
-                        spreadRadius: 0,
-                        offset: const Offset(0, -2),
-                      )
-                    ],
+            body: Navigator(
+              key: cubit.navigatorKey,
+              onGenerateRoute: (settings) {
+                return MaterialPageRoute(
+                  builder: (_) => cubit.screens[cubit.currentIndex],
+                );
+              },
+            ),
+            bottomNavigationBar: Container(
+              height: 80,
+              decoration: BoxDecoration(
+                color: ColorManager.primeColor,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 8,
+                    offset: Offset(0, -2),
                   ),
+                ],
+              ),
+              child: BottomNavigationBar(
+                items: cubit.bottomItems,
+                currentIndex: cubit.currentIndex,
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                selectedItemColor: const Color(0xFFFFFFFF),
+                unselectedItemColor: const Color(0xFFC2C9D4),
+                selectedLabelStyle: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
                 ),
-                BottomNavigationBar(
-                  items: cubit.bottomItems,
-                  currentIndex: cubit.currentIndex,
-                  elevation: 0,
-                  backgroundColor: Colors.transparent,
-                  selectedItemColor: const Color(0xFFFFFFFF),
-                  unselectedItemColor: const Color(0xFFC2C9D4),
-                  selectedLabelStyle: const TextStyle(
-                    color: Color(0xFFFFFFFF),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  unselectedLabelStyle: const TextStyle(
-                    color: Color(0xFFC2C9D4),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w400,
-                  ),
-                  type: BottomNavigationBarType.fixed,
-                  onTap: (index) {
-                    cubit.changeNavBarIndex(index);
-                  },
+                unselectedLabelStyle: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w400,
                 ),
-              ],
+                type: BottomNavigationBarType.fixed,
+                onTap: (index) {
+                  cubit.changeNavBarIndex(index);
+                },
+              ),
             ),
           ),
         );
