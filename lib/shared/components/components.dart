@@ -1,4 +1,5 @@
 import 'package:buildcondition/buildcondition.dart';
+import 'package:cars_project/modules/Home/Center_detailes.dart';
 import 'package:cars_project/shared/styles/colors.dart';
 import 'package:cars_project/shared/styles/styles.dart';
 import 'package:flutter/material.dart';
@@ -479,7 +480,20 @@ Widget serviceCenterCard({
 }) => Material(
   color: Colors.transparent,
   child: InkWell(
-    onTap: onTap,
+    onTap: () {
+      AppCubit.get(context).changeNavBarIndex(0);
+      AppCubit.get(context).navigatorKey.currentState?.push(
+        MaterialPageRoute(
+          builder: (context) => CenterDetailesScreen(
+            name: name,
+            address: address,
+            imagePath: imagePath,
+            rating: rating,
+            reviewCount: reviewCount,
+          ),
+        ),
+      );
+    },
     borderRadius: BorderRadius.circular(borderRadius),
     child: Container(
       height: MediaQuery.of(context).size.height * 0.17,
@@ -638,12 +652,11 @@ Widget serviceCenterBuilder() => BuildCondition(
             (context, index) => serviceCenterCard(
               context: context,
               name: 'الميكانيكي',
-              address: 'الميكانيكي',
+              address: 'مدينة نصر - القاهرة',
               rating: 4.5,
               imagePath: 'assets/images/testServices.png',
               reviewCount: 100,
               serviceType: 'مركز خدمة',
-              onTap: () {},
             ),
         separatorBuilder: (context, index) => SizedBox(height: 10),
         itemCount: 3,
