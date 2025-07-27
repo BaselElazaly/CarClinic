@@ -17,7 +17,6 @@ class AppCubit extends Cubit<AppStates> {
   int currentIndex = 0;
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
-
   final List<Widget> screens = [
     HomeScreen(),
     ServicesScreen(),

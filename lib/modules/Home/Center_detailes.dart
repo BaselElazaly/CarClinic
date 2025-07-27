@@ -1,4 +1,6 @@
 import 'package:buildcondition/buildcondition.dart';
+import 'package:cars_project/modules/Home/Booking.dart';
+import 'package:cars_project/modules/Home/Spare_Parts.dart';
 import 'package:cars_project/shared/components/components.dart';
 import 'package:cars_project/shared/cubit/states.dart';
 import 'package:cars_project/shared/styles/colors.dart';
@@ -7,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 
+import '../../layout/AppLayout.dart';
 import '../../shared/cubit/cubit.dart';
 import 'home.dart';
 
@@ -54,29 +57,10 @@ class _CenterDetailesScreenState extends State<CenterDetailesScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         child: InkWell(
                           onTap: () {
-                            cubit.changeNavBarIndex(0);
-                            Navigator.push(
+                            Navigator.pushAndRemoveUntil(
                               context,
-                              PageRouteBuilder(
-                                transitionDuration: Duration(milliseconds: 300),
-                                transitionsBuilder: (
-                                  context,
-                                  animation,
-                                  secondaryAnimation,
-                                  child,
-                                ) {
-                                  return FadeTransition(
-                                    opacity: CurvedAnimation(
-                                      parent: animation,
-                                      curve: Curves.easeOut,
-                                    ),
-                                    child: child,
-                                  );
-                                },
-                                pageBuilder:
-                                    (context, animation, secondaryAnimation) =>
-                                        HomeScreen(),
-                              ),
+                              MaterialPageRoute(builder: (context) => AppLayout()),
+                                  (route) => false,
                             );
                           },
                           child: Stack(
@@ -106,11 +90,11 @@ class _CenterDetailesScreenState extends State<CenterDetailesScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.all(8.0),
+                      padding: const EdgeInsets.all(5.0),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(12),
                         child: Image.asset(
-                          'assets/images/testServices.png',
+                          widget.imagePath,
                           fit: BoxFit.fill,
                         ),
                       ),
@@ -118,14 +102,14 @@ class _CenterDetailesScreenState extends State<CenterDetailesScreen> {
                   ),
                   SizedBox(height: 10),
                   Text(
-                    'الميكانيكي',
+                    widget.name,
                     style: StyleManager.primeStyle.copyWith(
                       fontWeight: FontWeight.w700,
                       fontSize: 20,
                     ),
                   ),
                   Text(
-                    'مدينة نصر - القاهرة',
+                    widget.address,
                     style: StyleManager.primeStyle.copyWith(
                       fontWeight: FontWeight.w500,
                       fontSize: 16,
@@ -204,136 +188,110 @@ class _CenterDetailesScreenState extends State<CenterDetailesScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           SizedBox(height: 20),
-                          Row(
-                            children: [
-                              SvgPicture.asset(
-                                'assets/icons/kite.svg',
-                                width: 20,
-                                height: 20,
+                          fieldBuilder(
+                            iconLocation: 'assets/icons/kite.svg',
+                            headerText: 'العنوان',
+                            body: Text(
+                              'فرع (مدينة نصر2) شارع النزهة أمام الرقابة الإدارية',
+                              style: StyleManager.primeStyle.copyWith(
+                                fontSize: 12,
                               ),
-                              Text(
-                                ' العنوان',
-                                style: StyleManager.primeStyle.copyWith(
-                                  color: Color(0xFF475569),
-                                ),
-                              ),
-                            ],
-                          ),
-                          Text(
-                            'فرع (مدينة نصر2) شارع النزهة أمام الرقابة الإدارية',
-                            style: StyleManager.primeStyle.copyWith(
-                              fontSize: 12,
                             ),
                           ),
-                          SizedBox(height: 20),
-                          Row(
-                            children: [
-                              SvgPicture.asset(
-                                'assets/icons/phone.svg',
-                                width: 20,
-                                height: 20,
+                          fieldBuilder(
+                            iconLocation: 'assets/icons/phone.svg',
+                            headerText: 'أرقام التواصل',
+                            body:Text(
+                              '01023456789 - 01123456789',
+                              style: StyleManager.primeStyle.copyWith(
+                                fontSize: 12,
                               ),
-                              Text(
-                                ' أرقام التواصل',
-                                style: StyleManager.primeStyle.copyWith(
-                                  color: Color(0xFF475569),
-                                ),
-                              ),
-                            ],
-                          ),
-                          Text(
-                            '01023456789 - 01123456789',
-                            style: StyleManager.primeStyle.copyWith(
-                              fontSize: 12,
                             ),
                           ),
-                          SizedBox(height: 20),
-                          Row(
-                            children: [
-                              SvgPicture.asset(
-                                'assets/icons/tool.svg',
-                                width: 20,
-                                height: 20,
-                              ),
-                              Text(
-                                ' الخدمات المتاحة',
-                                style: StyleManager.primeStyle.copyWith(
-                                  color: Color(0xFF475569),
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 20),
-                          BuildCondition(
-                            condition: true,
-                            builder:
-                                (context) => ListView.separated(
-                                  clipBehavior: Clip.none,
-                                  shrinkWrap: true,
-                                  scrollDirection: Axis.vertical,
-                                  physics: BouncingScrollPhysics(),
-                                  itemCount: 5,
-                                  itemBuilder:
-                                      (context, index) => loginButton(
-                                        onTap: () {},
-                                        bgColor: Colors.white,
-                                        radiusColor: Colors.white,
-                                        textButton: 'خدمة المكيفات',
-                                        textColor: Color(0xFF475569),
-                                      ),
-                                  separatorBuilder:
-                                      (context, index) => SizedBox(height: 10),
-                                ),
-                            fallback:
-                                (context) => Center(
-                                  child: CircularProgressIndicator(
-                                    color: ColorManager.primeColor,
+                          fieldBuilder(
+                            iconLocation: 'assets/icons/tool.svg',
+                            headerText: 'الخدمات المتاحة',
+                            height: 10,
+                            body:Column(
+                              children: [
+                                BuildCondition(
+                                  condition: true,
+                                  builder:
+                                      (context) => ListView.separated(
+                                    clipBehavior: Clip.none,
+                                    shrinkWrap: true,
+                                    scrollDirection: Axis.vertical,
+                                    physics: BouncingScrollPhysics(),
+                                    itemCount: 5,
+                                    itemBuilder:
+                                        (context, index) => loginButton(
+                                      onTap: () {},
+                                      bgColor: Colors.white,
+                                      radiusColor: Colors.white,
+                                      textButton: 'خدمة المكيفات',
+                                      textColor: Color(0xFF475569),
+                                    ),
+                                    separatorBuilder:
+                                        (context, index) => SizedBox(height: 10),
+                                  ),
+                                  fallback:
+                                      (context) => Center(
+                                    child: CircularProgressIndicator(
+                                      color: ColorManager.primeColor,
+                                    ),
                                   ),
                                 ),
-                          ),
-                          SizedBox(height: 30),
-                          loginButton(
-                            onTap: (){},
-                            bgColor: ColorManager.primeColor,
-                            radiusColor: ColorManager.primeColor,
-                            textButton: 'قطع غيار',
-                            textColor: Colors.white,
-                          ),
-                          SizedBox(height: 30,),
-                          Row(
-                            children: [
-                              SvgPicture.asset(
-                                'assets/icons/certificate.svg',
-                                width: 20,
-                                height: 20,
-                              ),
-                              Text(
-                                ' الماركات',
-                                style: StyleManager.primeStyle.copyWith(
-                                  color: Color(0xFF475569),
+                                SizedBox(height: 20,),
+                                loginButton(
+                                  onTap: (){
+                                    Navigator.push(
+                                      context,
+                                      PageRouteBuilder(
+                                        transitionDuration: Duration(milliseconds: 300),
+                                        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                                          return FadeTransition(
+                                            opacity: CurvedAnimation(
+                                              parent: animation,
+                                              curve: Curves.easeOut,
+                                            ),
+                                            child: child,
+                                          );
+                                        },
+                                        pageBuilder: (context, animation, secondaryAnimation) => SparePartsScreen(),
+                                      ),
+                                    );
+                                  },
+                                  bgColor: ColorManager.primeColor,
+                                  radiusColor: ColorManager.primeColor,
+                                  textButton: 'قطع غيار',
+                                  textColor: Colors.white,
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                          SizedBox(height: 20),
-                          SizedBox(
-                            height: 70,
-                            child: BuildCondition(
-                              condition: true,
-                              builder:
-                                  (context) => ListView.separated(
-                                clipBehavior: Clip.none,
-                                shrinkWrap: true,
-                                scrollDirection: Axis.horizontal,
-                                physics: BouncingScrollPhysics(),
-                                itemCount: 4,
-                                itemBuilder:
-                                    (context, index) => Container(
+                          SizedBox(height: 10,),
+                          fieldBuilder(
+                              iconLocation: 'assets/icons/certificate.svg',
+                              headerText: 'الماركات',
+                              height: 10,
+                              body: SizedBox(
+                                height: 70,
+                                child: BuildCondition(
+                                  condition: true,
+                                  builder:
+                                      (context) => ListView.separated(
+                                    clipBehavior: Clip.none,
+                                    shrinkWrap: true,
+                                    scrollDirection: Axis.horizontal,
+                                    physics: BouncingScrollPhysics(),
+                                    itemCount: 4,
+                                    itemBuilder:
+                                        (context, index) => Container(
                                       width: 70,
                                       height: 70,
                                       decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(8)
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(8)
                                       ),
                                       child: ClipRRect(
                                         child: Image.asset(
@@ -345,72 +303,100 @@ class _CenterDetailesScreenState extends State<CenterDetailesScreen> {
                                         borderRadius: BorderRadius.circular(8),
                                       ),
                                     ),
-                                separatorBuilder:
-                                    (context, index) => SizedBox(width: 10),
-                              ),
-                              fallback:
-                                  (context) => Center(
-                                child: CircularProgressIndicator(
-                                  color: ColorManager.primeColor,
+                                    separatorBuilder:
+                                        (context, index) => SizedBox(width: 10),
+                                  ),
+                                  fallback:
+                                      (context) => Center(
+                                    child: CircularProgressIndicator(
+                                      color: ColorManager.primeColor,
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
                           ),
-                          SizedBox(height: 20,),
-                          
+                          SizedBox(height: 10,),
+                          fieldBuilder(
+                            iconLocation: 'assets/icons/Comment.svg',
+                            headerText: 'أراء العملاء',
+                            height: 10,
+                            body: reviewCardBuilder(),
+                          ),
                         ],
                       ),
                     ),
                   ),
-                  Container(
-                    height: 159,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: ColorManager.secColor,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          spreadRadius: 0,
-                          blurRadius: 2,
-                          offset: const Offset(0, -1),
-                        ),
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.09),
-                          spreadRadius: 0,
-                          blurRadius: 4,
-                          offset: const Offset(0, -4),
-                        ),
-                      ],
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 25,
-                      ),
-                      child: Center(
-                        child: Column(
-                          children: [
-                            loginButton(
-                              onTap: () {},
-                              bgColor: ColorManager.primeColor,
-                              radiusColor: ColorManager.primeColor,
-                              textButton: 'حجز',
-                              textColor: Colors.white,
-                            ),
-                            SizedBox(height: 10),
-                            loginButton(
-                              onTap: () {},
-                              bgColor: Colors.white,
-                              radiusColor: Colors.white,
-                              textButton: 'اتصال',
-                              textColor: Color(0xFF475569),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
                 ],
+              ),
+            ),
+          ),
+          bottomNavigationBar: Container(
+            height: 150,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: ColorManager.secColor,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  spreadRadius: 0,
+                  blurRadius: 2,
+                  offset: const Offset(0, -1),
+                ),
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.09),
+                  spreadRadius: 0,
+                  blurRadius: 4,
+                  offset: const Offset(0, -4),
+                ),
+              ],
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 25,
+              ),
+              child: Center(
+                child: Column(
+                  children: [
+                    loginButton(
+                      onTap: (){
+                       // cubit.changeNavBarIndex(0);
+                        Navigator.push(
+                          context,
+                          PageRouteBuilder(
+                            transitionDuration: Duration(milliseconds: 300),
+                            transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                              return FadeTransition(
+                                opacity: CurvedAnimation(
+                                  parent: animation,
+                                  curve: Curves.easeOut,
+                                ),
+                                child: child,
+                              );
+                            },
+                            pageBuilder: (context, animation, secondaryAnimation) => BookingScreen(
+                              name: widget.name,
+                              address: widget.address,
+                              imagePath: widget.imagePath,
+                            ),
+                          ),
+                        );
+                      },
+                      bgColor: ColorManager.primeColor,
+                      radiusColor: ColorManager.primeColor,
+                      textButton: 'حجز',
+                      textColor: Colors.white,
+                    ),
+                    SizedBox(height: 10),
+                    loginButton(
+                      onTap: () {},
+                      bgColor: Colors.white,
+                      radiusColor: Colors.white,
+                      textButton: 'اتصال',
+                      textColor: Color(0xFF475569),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

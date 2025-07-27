@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../shared/cubit/cubit.dart';
+import '../Services/servicesScreen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -88,12 +89,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       color: Color(0xFF475569),
                                     ),
                                   ),
-                                  const SizedBox(width: 8),
-                                  SvgPicture.asset(
-                                    'assets/icons/arrow_down.svg', // أيقونة السهم
-                                    width: 16,
-                                    height: 16,
-                                  ),
+                                  Icon(Icons.keyboard_arrow_down_rounded, size: 24, color: ColorManager.primeColor,)
                                 ],
                               ),
                             ],
@@ -209,13 +205,25 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                           ),
-                          child: Text(
-                            'المزيد',
-                            style: TextStyle(
-                              height: 1.05,
-                              fontSize: 16,
-                              color: Color(0xFF475569),
-                              fontWeight: FontWeight.w500,
+                          child: InkWell(
+                            onTap: (){
+                              AppCubit.get(context).changeNavBarIndex(1);
+                              AppCubit.get(context).navigatorKey.currentState?.push(
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) =>
+                                      ServicesScreen(),
+                                ),
+                              );
+                            },
+                            child: Text(
+                              'المزيد',
+                              style: TextStyle(
+                                height: 1.05,
+                                fontSize: 16,
+                                color: Color(0xFF475569),
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
                         ),
@@ -325,8 +333,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 });
                               },
                             ),
-                          if (cubit.isCalculateByLocation)
-                            SizedBox(height: 10),
+                          if (cubit.isCalculateByLocation) SizedBox(height: 10),
                           if (cubit.isCalculateByLocation)
                             defaultDropdownField(
                               context: context,
@@ -352,7 +359,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           cubit.isCalculateByLocation
                               ? SizedBox(height: 25)
-                              : SizedBox(height: 10,),
+                              : SizedBox(height: 10),
                           loginButton(
                             onTap: () {
                               Navigator.pop(context);
@@ -367,7 +374,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             onTap: () {
                               cubit.clearFilters();
                               Navigator.pop(context);
-                              },
+                            },
                             bgColor: Colors.transparent,
                             radiusColor: Colors.transparent,
                             textButton: 'إلغاء',

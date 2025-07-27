@@ -350,6 +350,7 @@ Widget defaultDropdownField({
   required void Function(String?) onChanged,
   required bool isHeadText,
   String hintText = '',
+  Color hintTextColor = ColorManager.primeColor,
 }) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -358,16 +359,10 @@ Widget defaultDropdownField({
         Directionality(
           textDirection: TextDirection.rtl,
           child: Row(
-            children: [
-              Text(
-                headText,
-                style: StyleManager.primeStyle,
-              ),
-            ],
+            children: [Text(headText, style: StyleManager.primeStyle)],
           ),
         ),
-      if (isHeadText)
-        const SizedBox(height: 5),
+      if (isHeadText) const SizedBox(height: 5),
       FormField<String>(
         initialValue: selectedValue,
         validator: validator,
@@ -396,8 +391,9 @@ Widget defaultDropdownField({
                       hint: Text(
                         hintText,
                         style: StyleManager.primeStyle.copyWith(
-                          fontSize: 16,
-                          color: ColorManager.primeColor,
+                          fontSize: 12,
+                          color: hintTextColor,
+                          fontFamily: 'GE'
                         ),
                       ),
                       icon: Padding(
@@ -413,20 +409,21 @@ Widget defaultDropdownField({
                         field.didChange(val);
                         onChanged(val);
                       },
-                      items: items.map((item) {
-                        return DropdownMenuItem<String>(
-                          value: item,
-                          child: Padding(
-                            padding: const EdgeInsets.only(right: 10),
-                            child: Text(
-                              item,
-                              style: StyleManager.primeStyle.copyWith(
-                                fontSize: 14,
+                      items:
+                          items.map((item) {
+                            return DropdownMenuItem<String>(
+                              value: item,
+                              child: Padding(
+                                padding: const EdgeInsets.only(right: 10),
+                                child: Text(
+                                  item,
+                                  style: StyleManager.primeStyle.copyWith(
+                                    fontSize: 14,
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                        );
-                      }).toList(),
+                            );
+                          }).toList(),
                       menuMaxHeight: 200,
                     ),
                   ),
@@ -462,7 +459,6 @@ Widget defaultDropdownField({
       ),
     ],
   );
-
 }
 
 Widget serviceCenterCard({
@@ -480,21 +476,20 @@ Widget serviceCenterCard({
 }) => Material(
   color: Colors.transparent,
   child: InkWell(
-    onTap: () {
-      AppCubit.get(context).changeNavBarIndex(0);
-      AppCubit.get(context).navigatorKey.currentState?.push(
-        MaterialPageRoute(
-          builder: (context) => CenterDetailesScreen(
-            name: name,
-            address: address,
-            imagePath: imagePath,
-            rating: rating,
-            reviewCount: reviewCount,
+      onTap: () {
+        Navigator.of(context, rootNavigator: true).push(
+          MaterialPageRoute(
+            builder: (context) => CenterDetailesScreen(
+              name: name,
+              address: address,
+              imagePath: imagePath,
+              rating: rating,
+              reviewCount: reviewCount,
+            ),
           ),
-        ),
-      );
-    },
-    borderRadius: BorderRadius.circular(borderRadius),
+        );
+      },
+      borderRadius: BorderRadius.circular(borderRadius),
     child: Container(
       height: MediaQuery.of(context).size.height * 0.17,
       margin: EdgeInsets.all(5),
@@ -693,17 +688,18 @@ Widget serviceCard({
         Container(
           width: 40, // كان 70
           height: 40, // كان 70
-          decoration: BoxDecoration(
-              color: Colors.white,
-          ),
+          decoration: BoxDecoration(color: Colors.white),
           child: Center(
             child: SvgPicture.asset(
               iconPath,
               width: 24, // كان 32
               height: 24, // كان 32
               placeholderBuilder:
-                  (BuildContext context) =>
-                  Icon(Icons.build, size: 24, color: Colors.grey[600]), // كان 35
+                  (BuildContext context) => Icon(
+                    Icons.build,
+                    size: 24,
+                    color: Colors.grey[600],
+                  ), // كان 35
             ),
           ),
         ),
@@ -738,7 +734,7 @@ Widget serviceCardBuilder(BuildContext context) => GridView.builder(
     childAspectRatio: 0.9, // عدلنا النسبة عشان تناسب الحجم الجديد
   ),
   itemCount: servicesData.length,
-  itemBuilder: (context, index){
+  itemBuilder: (context, index) {
     final service = servicesData[index];
     return serviceCard(
       iconPath: service['iconPath']!,
@@ -747,9 +743,9 @@ Widget serviceCardBuilder(BuildContext context) => GridView.builder(
         AppCubit.get(context).changeNavBarIndex(1);
         AppCubit.get(context).navigatorKey.currentState?.push(
           MaterialPageRoute(
-            builder: (context) => ServiceDetailScreen(
-              serviceName: service['title']!,
-            ),
+            builder:
+                (context) =>
+                    ServiceDetailScreen(serviceName: service['title']!),
           ),
         );
       },
@@ -757,75 +753,82 @@ Widget serviceCardBuilder(BuildContext context) => GridView.builder(
   },
 );
 
-Widget servicesList({
-  required String serviceName,
-  Function()? onTap,
-}) => InkWell(
-  onTap: onTap,
-  child: Container(
-    width: double.infinity,
-    height: 48,
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(8),
-      boxShadow:  [
-        BoxShadow(
-          color: Color(0xFF9A9A9A).withOpacity(0.25),
-          spreadRadius: 0,
-          blurRadius: 4,
-          offset: const Offset(0, 0),
-        ),
-      ],
-    ),
-    child: Padding(
-      padding: const EdgeInsets.only(right: 20, left: 10),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              serviceName,
-              style: StyleManager.primeStyle.copyWith(fontSize: 12),
+Widget servicesList({required String serviceName, Function()? onTap}) =>
+    InkWell(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        height: 48,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(8),
+          boxShadow: [
+            BoxShadow(
+              color: Color(0xFF9A9A9A).withOpacity(0.25),
+              spreadRadius: 0,
+              blurRadius: 4,
+              offset: const Offset(0, 0),
             ),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.only(right: 20, left: 10),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  serviceName,
+                  style: StyleManager.primeStyle.copyWith(fontSize: 12),
+                ),
+              ),
+              Icon(
+                Icons.arrow_forward_ios,
+                size: 24,
+                color: ColorManager.primeColor,
+              ),
+            ],
           ),
-          Icon(Icons.arrow_forward_ios, size: 24, color: ColorManager.primeColor,),
-        ],
+        ),
       ),
-    ),
-  ),
-);
+    );
 
 Widget servicesListBuilder() => BuildCondition(
   condition: true,
   builder:
       (context) => ListView.separated(
-    clipBehavior: Clip.none,
-    shrinkWrap: true,
-    scrollDirection: Axis.vertical,
-    physics: BouncingScrollPhysics(),
-    itemBuilder:
-        (context, index) {
-        return servicesList(
+        clipBehavior: Clip.none,
+        shrinkWrap: true,
+        scrollDirection: Axis.vertical,
+        physics: BouncingScrollPhysics(),
+        itemBuilder: (context, index) {
+          return servicesList(
             serviceName: servicesListData[index],
             onTap: () {
               AppCubit.get(context).navigatorKey.currentState?.push(
                 MaterialPageRoute(
-                  builder: (context) => ServiceDetailScreen(
-                    serviceName: servicesListData[index],
-                  ),
+                  builder:
+                      (context) => ServiceDetailScreen(
+                        serviceName: servicesListData[index],
+                      ),
                 ),
               );
             },
-          );},
-    separatorBuilder: (context, index) => SizedBox(height: 10),
-    itemCount: servicesListData.length,
-  ),
+          );
+        },
+        separatorBuilder: (context, index) => SizedBox(height: 10),
+        itemCount: servicesListData.length,
+      ),
   fallback:
       (context) => Center(
-    child: CircularProgressIndicator(color: ColorManager.primeColor),
-  ),
+        child: CircularProgressIndicator(color: ColorManager.primeColor),
+      ),
 );
 
-Widget buildCheckboxTile(String title, bool value, ValueChanged<bool?> onChanged) {
+Widget buildCheckboxTile(
+  String title,
+  bool value,
+  ValueChanged<bool?> onChanged,
+) {
   return Container(
     margin: EdgeInsets.only(bottom: 8),
     child: Row(
@@ -844,24 +847,250 @@ Widget buildCheckboxTile(String title, bool value, ValueChanged<bool?> onChanged
         SizedBox(width: 12),
         Transform.scale(
           scale: 1.1,
-          child:Checkbox(
+          child: Checkbox(
             value: value,
             checkColor: ColorManager.primeColor,
             visualDensity: VisualDensity(horizontal: -4),
-            side: BorderSide(
-              color: Colors.white,
-              width: 1.5,
-            ),
+            side: BorderSide(color: Colors.white, width: 1.5),
             fillColor: WidgetStateProperty.resolveWith<Color>((states) {
               if (states.contains(WidgetState.selected)) {
                 return Colors.white;
               }
               return ColorManager.primeColor;
             }),
-            onChanged: onChanged
+            onChanged: onChanged,
           ),
         ),
       ],
     ),
   );
 }
+
+Widget reviewCard({
+  required String userName,
+  required String reviewText,
+  required double rating,
+  Color? backgroundColor,
+  Color? starColor,
+  Color? textColor,
+  double? borderRadius,
+  EdgeInsets? padding,
+  double? starSize,
+  TextStyle? userNameStyle,
+  TextStyle? reviewTextStyle,
+}) => Container(
+  padding: padding ?? const EdgeInsets.all(16.0),
+  decoration: BoxDecoration(
+    color: backgroundColor ?? Colors.grey[100],
+    borderRadius: BorderRadius.circular(borderRadius ?? 12.0),
+  ),
+  child: Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      // الصف العلوي: النجوم والاسم
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          // اسم المستخدم
+          Text(
+            userName,
+            style:
+                userNameStyle ??
+                TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: textColor ?? Color(0xFF475569),
+                ),
+          ),
+          // النجوم
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: List.generate(5, (index) {
+              return Icon(
+                index < rating.floor()
+                    ? Icons.star
+                    : (index < rating && rating % 1 >= 0.5)
+                    ? Icons.star_half
+                    : Icons.star_border,
+                color: starColor ?? Colors.orange,
+                size: starSize ?? 16,
+              );
+            }),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      // نص التقييم
+      Text(
+        reviewText,
+        style:
+            reviewTextStyle ??
+            TextStyle(
+              fontSize: 10,
+              color: textColor ?? Color(0xFF475569),
+              height: 1.4,
+            ),
+        textAlign: TextAlign.right,
+      ),
+    ],
+  ),
+);
+
+Widget reviewCardBuilder() => BuildCondition(
+  condition: true,
+  builder:
+      (context) => ListView.separated(
+        clipBehavior: Clip.none,
+        shrinkWrap: true,
+        scrollDirection: Axis.vertical,
+        physics: BouncingScrollPhysics(),
+        itemBuilder: (context, index) {
+          return reviewCard(
+            userName: 'Gautaum Singh',
+            reviewText: 'تعتبر الخدمة المقدمة خيارًا جيدًا للحفاظ على السيارة تحت السيطرة . أرشحه بشدة ',
+            rating: 3.5,
+          );
+        },
+        separatorBuilder: (context, index) => SizedBox(height: 10),
+        itemCount: 3,
+      ),
+  fallback:
+      (context) => Center(
+        child: CircularProgressIndicator(color: ColorManager.primeColor),
+      ),
+);
+
+Widget fieldBuilder ({
+  required String iconLocation,
+  required String headerText,
+  required Widget body,
+  double? height
+}) => Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    Row(
+      children: [
+        SvgPicture.asset(
+          iconLocation,
+          width: 20,
+          height: 20,
+        ),
+        Text(
+          ' $headerText',
+          style: StyleManager.primeStyle.copyWith(
+            color: Color(0xFF475569),
+          ),
+        ),
+      ],
+    ),
+    SizedBox(height: height ?? 0,),
+    body,
+    SizedBox(height: 20),
+  ],
+);
+
+Widget serviceButton({
+  required String title,
+  required bool isSelected,
+  required VoidCallback onTap,
+  double height = 40,
+  double width = double.infinity,
+  EdgeInsets? margin,
+  EdgeInsets? padding,
+  String selectedIconPath = 'assets/icons/selectedCheck.svg',
+  String unselectedIconPath = 'assets/icons/unSelectedCheck.svg',
+  double? iconSize,
+  Color? iconColor,
+  Color? selectedColor,
+  Color? unselectedColor,
+  Color? selectedTextColor,
+  Color? unselectedTextColor,
+  double? fontSize,
+  FontWeight? fontWeight,
+  Duration? animationDuration,
+}) {
+  return GestureDetector(
+    onTap: onTap,
+    child: AnimatedContainer(
+      duration: animationDuration ?? const Duration(milliseconds: 200),
+      curve: Curves.easeInOut,
+      height: height,
+      width: width,
+     // margin: margin ?? const EdgeInsets.symmetric(vertical: 4, horizontal: 16),
+      padding: padding ?? const EdgeInsets.symmetric(vertical: 8, horizontal: 14),
+      decoration: BoxDecoration(
+        color: isSelected
+            ? (selectedColor ??  ColorManager.primeColor) // رمادي
+            : (unselectedColor ?? Colors.white), // أبيض
+        borderRadius: BorderRadius.circular(8),
+        boxShadow: [
+          BoxShadow(
+            color: Color(0xFF9A9A9A).withOpacity(0.25),
+            blurRadius: 4,
+            offset: const Offset(0, 0),
+          ),
+        ],
+      ),
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Row(
+          children: [
+            // مربع التحديد
+            AnimatedContainer(
+              duration: animationDuration ?? const Duration(milliseconds: 200),
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                //color: isSelected ? Colors.white : Colors.transparent,
+                // border: Border.all(
+                //   color: isSelected ? Colors.transparent : const Color(0xFF6B7280),
+                //   width: 2,
+                // ),
+                // borderRadius: BorderRadius.circular(4),
+              ),
+              child: isSelected && selectedIconPath != null
+                  ? Padding(
+                padding: const EdgeInsets.all(2),
+                child: SvgPicture.asset(
+                  selectedIconPath,
+                  width: 18,
+                  height: 18,
+                ),
+              )
+                  : !isSelected && unselectedIconPath != null
+                  ? Padding(
+                padding: const EdgeInsets.all(2),
+                child: SvgPicture.asset(
+                  unselectedIconPath,
+                  width: 18,
+                  height: 18,
+                ),
+              )
+                  : isSelected
+                  ? const Icon(
+                Icons.check,
+                size: 16,
+                color: Color(0xFF6B7280),
+              )
+                  : null,
+            ),
+            const Spacer(),
+            // النص
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: fontSize ?? 12,
+                fontWeight: fontWeight ?? FontWeight.w500,
+                color: isSelected
+                    ? (selectedTextColor ?? Colors.white)
+                    : (unselectedTextColor ??  ColorManager.primeColor),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+
