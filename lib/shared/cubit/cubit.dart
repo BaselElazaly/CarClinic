@@ -147,4 +147,11 @@ class AppCubit extends Cubit<AppStates> {
   String? selectedGovernorate ;
   String? selectedDistrict ;
 
+  int currentOrderTabIndex = 0; // 0 = قيد التنفيذ, 1 = السابق
+  void changeOrderTab(int index) {
+    currentOrderTabIndex = index;
+    emit(ChangeOrderTabState());
+  }
+
+
 }

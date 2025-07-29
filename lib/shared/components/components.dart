@@ -1,5 +1,6 @@
 import 'package:buildcondition/buildcondition.dart';
 import 'package:cars_project/modules/Home/Center_detailes.dart';
+import 'package:cars_project/modules/Services/servicesScreen.dart';
 import 'package:cars_project/shared/styles/colors.dart';
 import 'package:cars_project/shared/styles/styles.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'dart:ui';
 import 'package:flutter_svg/svg.dart';
 
 import '../../models/services_data.dart';
+import '../../modules/Home/Booking.dart';
 import '../../modules/Services/service_detail.dart';
 import '../cubit/cubit.dart';
 
@@ -44,7 +46,7 @@ Widget loginButton({
     borderRadius: BorderRadius.circular(8),
     child: Container(
       width: double.infinity,
-      height: 44,
+      height: 40,
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(8),
@@ -1092,5 +1094,616 @@ Widget serviceButton({
     ),
   );
 }
+
+Widget processingOrderCard({
+  required String status,
+  required String imagePath,
+  required String name,
+  required String address,
+  required String service,
+  required String date,
+  required String time,
+  required BuildContext context,
+}) => Padding(
+  padding: const EdgeInsets.symmetric(horizontal: 8),
+  child: Container(
+    padding: EdgeInsets.symmetric(vertical: 12),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 0))],
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 21),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: getStatusBgColor(status),
+                    border: Border.all(
+                        color: getStatusBoarderColor(status),
+                        width: 0.5
+                    ),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(status, style: StyleManager.primeStyle.copyWith(fontSize: 12, color: getStatusBoarderColor(status))),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                          name,
+                          style: StyleManager.primeStyle.copyWith(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700
+                          ),
+                      ),
+                      Text(address,
+                          style: StyleManager.primeStyle.copyWith(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500
+                          )),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        SizedBox(height: 10),
+        Container(
+          height: 1,
+          width: double.infinity,
+          color: Color(0xFFE3E3E3),
+        ),
+        SizedBox(height: 10),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 21),
+          child: SizedBox(
+            width: double.infinity,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                    service,
+                    style: StyleManager.primeStyle.copyWith(color: Color(0xFF475569))),
+                SizedBox(height: 5),
+                Text(
+                    'التاريخ:   $date',
+                    style: StyleManager.primeStyle.copyWith(fontSize: 12, color: Color(0xFF475569)),
+                ),
+                Text(
+                    'الوقت:   $time',
+                    style: StyleManager.primeStyle.copyWith(fontSize: 12, color: Color(0xFF475569))
+                ),
+              ],
+            ),
+          ),
+        ),
+        SizedBox(height: 10),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 21),
+          child: Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  onTap: () {
+                    if (status == 'مقبول') {
+                      showRatingDialog(context);
+                    } else if (status == 'إعتذار') {
+                      Navigator.push(
+                        context,
+                        PageRouteBuilder(
+                          transitionDuration: Duration(milliseconds: 300),
+                          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                            return FadeTransition(
+                              opacity: CurvedAnimation(
+                                parent: animation,
+                                curve: Curves.easeOut,
+                              ),
+                              child: child,
+                            );
+                          },
+                          pageBuilder: (context, animation, secondaryAnimation) => BookingScreen(
+                            name: name,
+                            address: address,
+                            imagePath: imagePath,
+                          ),
+                        ),
+                      );
+                    } else if (status == 'تأجيل'){
+
+                    }else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('لا توجد صفحة لهذا الحالة')),
+                      );
+                    }
+                  },
+                  child: Container(
+                    alignment: Alignment.center,
+                    padding: EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                      color: ColorManager.primeColor,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      getStatusTxtButton(status),
+                      style: StyleManager.primeStyle.copyWith(fontSize: 12, color: Colors.white),
+                    ),
+                  ),
+                ),
+              ),
+
+              SizedBox(width: 10),
+              Expanded(child: Container(
+                alignment: Alignment.center,
+                padding: EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                  boxShadow: [
+                    BoxShadow(
+                      offset: Offset(0, 0),
+                      blurRadius: 4,
+                      color: Colors.black12
+                    )
+                  ]
+                ),
+                child: Text(
+                    'اتصال',
+                  style: StyleManager.primeStyle.copyWith(fontSize: 12, color: Color(0xFF475569)),
+                ),
+              )),
+            ],
+          ),
+        )
+      ],
+    ),
+  ),
+);
+
+Widget lastOrderCard({
+  required String status,
+  required String imagePath,
+  required String name,
+  required String address,
+  required String service,
+  required String date,
+  required String time,
+  required double rating,
+  required BuildContext context,
+}) => Padding(
+  padding: const EdgeInsets.symmetric(horizontal: 8),
+  child: Container(
+    padding: EdgeInsets.symmetric(vertical: 12),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 0))],
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 21),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: getStatusBgColor(status),
+                    border: Border.all(
+                        color: getStatusBoarderColor(status),
+                        width: 0.5
+                    ),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(status, style: StyleManager.primeStyle.copyWith(fontSize: 12, color: getStatusBoarderColor(status))),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        name,
+                        style: StyleManager.primeStyle.copyWith(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700
+                        ),
+                      ),
+                      Text(address,
+                          style: StyleManager.primeStyle.copyWith(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500
+                          )),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        SizedBox(height: 10),
+        Container(
+          height: 1,
+          width: double.infinity,
+          color: Color(0xFFE3E3E3),
+        ),
+        SizedBox(height: 10),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 21),
+          child: SizedBox(
+            width: double.infinity,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                        service,
+                        style: StyleManager.primeStyle.copyWith(color: Color(0xFF475569))),
+                    Expanded(child: Container()),
+                    Row(
+                      children: [
+                        ...List.generate(5, (index) {
+                          if (index < rating.floor()) {
+                            return Icon(
+                              Icons.star,
+                              color: Colors.orange,
+                              size: 16,
+                            );
+                          } else if (index < rating) {
+                            return Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                Icon(Icons.star, color: Colors.white, size: 12),
+                                Icon(
+                                  Icons.star_half,
+                                  color: Colors.orange,
+                                  size: 16,
+                                ),
+                              ],
+                            );
+                          } else {
+                            return Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                Icon(Icons.star, color: Colors.white, size: 12),
+                                Icon(
+                                  Icons.star_border,
+                                  color: Colors.orange,
+                                  size: 16,
+                                ),
+                              ],
+                            );
+                          }
+                        }),
+                      ],
+                    ),
+                  ],
+                ),
+                SizedBox(height: 5),
+                Text(
+                  'التاريخ:   $date',
+                  style: StyleManager.primeStyle.copyWith(fontSize: 12, color: Color(0xFF475569)),
+                ),
+                Text(
+                    'الوقت:   $time',
+                    style: StyleManager.primeStyle.copyWith(fontSize: 12, color: Color(0xFF475569))
+                ),
+              ],
+            ),
+          ),
+        ),
+        SizedBox(height: 10),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 21),
+          child: Expanded(child: InkWell(
+            onTap: (){
+              Navigator.push(
+                context,
+                PageRouteBuilder(
+                  transitionDuration: Duration(milliseconds: 300),
+                  transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                    return FadeTransition(
+                      opacity: CurvedAnimation(
+                        parent: animation,
+                        curve: Curves.easeOut,
+                      ),
+                      child: child,
+                    );
+                  },
+                  pageBuilder: (context, animation, secondaryAnimation) => BookingScreen(
+                    name: name,
+                    address: address,
+                    imagePath: imagePath,
+                  ),
+                ),
+              );
+            },
+            child: Container(
+              alignment: Alignment.center,
+              padding: EdgeInsets.symmetric(vertical: 10),
+              decoration: BoxDecoration(
+                color: ColorManager.primeColor,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(getStatusTxtButton(status), style: StyleManager.primeStyle.copyWith(fontSize: 12,color: Colors.white)),
+            ),
+          )),
+        )
+      ],
+    ),
+  ),
+);
+
+Widget processingOrderCardBuilder() => BuildCondition(
+  condition: true,
+  fallback: (context) => Center(
+    child: CircularProgressIndicator(color: ColorManager.primeColor),
+  ),
+  builder: (context) => ListView.separated(
+    clipBehavior: Clip.none,
+    shrinkWrap: true,
+    scrollDirection: Axis.vertical,
+    physics: BouncingScrollPhysics(),
+    itemBuilder: (context, index) {
+      List<String> statusList = ['مقبول','إعتذار','تأجيل'];
+      return processingOrderCard(
+          status: statusList[index],
+          context: context,
+          imagePath: 'assets/images/testServices.png',
+          name: 'الميكانيكي',
+          address: 'مدينة نصر - القاهرة',
+          service: 'خدمة السيارة',
+          date: '20  ديسمبر  2024',
+          time: '00 : 3 - 00 : 4 مساءً'
+      );
+    },
+    separatorBuilder: (context, index) => SizedBox(height: 20),
+    itemCount: 3,
+  ),
+);
+
+Widget lastOrderCardBuilder() => BuildCondition(
+  condition: true,
+  fallback: (context) => Center(
+    child: CircularProgressIndicator(color: ColorManager.primeColor),
+  ),
+  builder: (context) => ListView.separated(
+    clipBehavior: Clip.none,
+    shrinkWrap: true,
+    scrollDirection: Axis.vertical,
+    physics: BouncingScrollPhysics(),
+    itemBuilder: (context, index) {
+      List<String> statusList = ['تم الإنهاء'];
+      return lastOrderCard(
+          status: statusList[index],
+          context: context,
+          imagePath: 'assets/images/testServices.png',
+          name: 'الميكانيكي',
+          address: 'مدينة نصر - القاهرة',
+          service: 'خدمة السيارة',
+          date: '20  ديسمبر  2024',
+          time: '00 : 3 - 00 : 4 مساءً',
+          rating: 4.5
+      );
+    },
+    separatorBuilder: (context, index) => SizedBox(height: 20),
+    itemCount: 1,
+  ),
+);
+
+Color getStatusBoarderColor(String status) {
+  if (status == 'مقبول' || status == 'تم الإنهاء') {
+    return Color(0xFF11AD34);
+  } else if (status == 'إعتذار') {
+    return Color(0xFFEA4335);
+  } else if (status == 'تأجيل'){
+    return Color(0xFFFB923C);
+  } else {
+    return Colors.grey;
+  }
+}
+
+Color getStatusBgColor(String status) {
+  if (status == 'مقبول' || status == 'تم الإنهاء') {
+    return Color(0xFF00CB87).withOpacity(0.1);
+  } else if (status == 'إعتذار') {
+    return Color(0xFFEA4335).withOpacity(0.1);
+  } else if (status == 'تأجيل'){
+    return Color(0xFFFB923C).withOpacity(0.1);
+  } else {
+    return Colors.grey;
+  }
+}
+
+String getStatusTxtButton(String status) {
+  if (status == 'مقبول') {
+    return 'إنهاء';
+  } else if (status == 'إعتذار' || status == 'تم الإنهاء') {
+    return 'حجز مرة أخرى';
+  } else if (status == 'تأجيل'){
+    return 'قبول';
+  } else {
+    return '';
+  }
+}
+
+void showRatingDialog(BuildContext context) {
+  int selectedStars = 0;
+  TextEditingController feedbackController = TextEditingController();
+
+  showDialog(
+    context: context,
+    builder: (_) {
+      return AlertDialog(
+        backgroundColor: ColorManager.primeColor,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        content: StatefulBuilder(
+          builder: (context, setState) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  'ما تقييمك للخدمة ؟',
+                  style: StyleManager.primeStyle.copyWith(color: Colors.white)
+                ),
+                SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(5, (index) {
+                    bool isSelected = selectedStars > index;
+
+                    return GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          selectedStars = index + 1;
+                        });
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: isSelected
+                            ? SvgPicture.asset(
+                          'assets/icons/fullStar.svg',
+                          width: 28,
+                          height: 28,
+                        )
+                            : SvgPicture.asset(
+                            'assets/icons/emptyStar.svg',
+                          width: 28,
+                          height: 28,
+                        )
+                      ),
+                    );
+                  }),
+                ),
+                SizedBox(height: 10),
+                Container(
+                  height: 123,
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.transparent),
+                      boxShadow: [
+                        BoxShadow(
+                          blurRadius: 4,
+                          spreadRadius: 0,
+                          color: Colors.black12,
+                          offset: Offset(0, 0),
+                        )
+                      ]
+                  ),
+                  child: Scrollbar(
+                    child: SingleChildScrollView(
+                      child: TextFormField(
+                        controller: feedbackController,
+                        maxLines: null,
+                        keyboardType: TextInputType.multiline,
+                        style: StyleManager.primeStyle.copyWith(
+                          fontSize: 12,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: 'ماهي مشكلتك ؟',
+                          hintStyle: StyleManager.primeStyle.copyWith(
+                              fontSize: 12,
+                              color: ColorManager.secColor
+                          ),
+                          border: InputBorder.none,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 10),
+                SizedBox(
+                  height: 40,
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      // هنا تقدر تبعت التقييم أو تغلق بس
+                      Navigator.pop(context);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: Color(0xFF475569),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: Text('تقييم'),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      );
+    },
+  );
+}
+
+void showDeletingDialog(BuildContext context) {
+  showDialog(
+    context: context,
+    builder: (_) {
+      return AlertDialog(
+        backgroundColor: ColorManager.primeColor,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        content: StatefulBuilder(
+          builder: (context, setState) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                SizedBox(height: 10,),
+                Text(
+                  'هل أنت متأكد من حذف السيارة ؟',
+                  style: StyleManager.primeStyle.copyWith(color: Colors.white, fontSize: 15)
+                ),
+                SizedBox(height: 10),
+                loginButton(
+                    onTap: (){
+                      Navigator.pop(context);
+                    },
+                    bgColor: Colors.white,
+                    radiusColor: Colors.white,
+                    textButton: 'تأكيد',
+                    textColor: ColorManager.primeColor
+                ),
+                SizedBox(height: 5),
+                loginButton(
+                    onTap: (){
+                      Navigator.pop(context);
+                    },
+                    bgColor: ColorManager.primeColor,
+                    radiusColor: ColorManager.primeColor,
+                    textButton: 'إلغاء',
+                    textColor: Colors.white
+                ),
+              ],
+            );
+          },
+        ),
+      );
+    },
+  );
+}
+
+
+
 
 

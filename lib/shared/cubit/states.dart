@@ -7,3 +7,7 @@ class AppBottomNavState extends AppStates{}
 class ButtonChangeState extends AppStates{}
 
 class ChangeFilterState extends AppStates{}
+
+class ChangeOrderTabState extends AppStates {}
+
+

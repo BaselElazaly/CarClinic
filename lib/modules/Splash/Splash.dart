@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:cars_project/layout/AppLayout.dart';
 import 'package:flutter/material.dart';
 import '../onBoardina/boardina_screen.dart';
 
@@ -19,7 +20,7 @@ class _SplashScreenState extends State<SplashScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) =>BoardinaScreen()
+          builder: (context) =>AppLayout()
         ),
       );
     });
