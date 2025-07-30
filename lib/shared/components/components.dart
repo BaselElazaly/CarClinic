@@ -102,6 +102,7 @@ Widget defaultFormField({
   bool isObscureText = false,
   bool isPasswordField = false,
   bool isContactField = false,
+  bool readOnly = false,
   FocusNode? focusNode,
 
   Widget? suffixIcon,
@@ -150,6 +151,7 @@ Widget defaultFormField({
                       inputFormatters: [EnglishDigitsOnlyFormatter()],
                       obscureText: isObscureText,
                       keyboardType: keyboardType,
+                      readOnly: readOnly,
                       onFieldSubmitted: onSubmit,
                       enabled: isClickable,
                       onChanged: (value) {
@@ -1502,6 +1504,204 @@ Widget lastOrderCardBuilder() => BuildCondition(
     },
     separatorBuilder: (context, index) => SizedBox(height: 20),
     itemCount: 1,
+  ),
+);
+
+Widget vehicleCard({
+  required String imagePath,
+  required String carName,
+  required String carModel,
+  required String carPlateNumber,
+  required String carNumber,
+  required BuildContext context,
+}) => Container(
+  width: double.infinity,
+  height: MediaQuery.of(context).size.height*0.28,
+  padding: EdgeInsets.only(top: 20, bottom: 20,),
+  decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(8),
+      boxShadow: [
+        BoxShadow(
+            blurRadius: 4,
+            offset: Offset(0, 0),
+            color: Colors.black12
+        )
+      ]
+  ),
+  child: Column(
+    children: [
+      Row(
+        children: [
+          Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(right: 20),
+                    child: Text(
+                      carName,
+                      style: StyleManager.primeStyle.copyWith(fontSize: 20, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 20),
+                    child: Text(
+                      carModel,
+                      style: StyleManager.primeStyle,
+                    ),
+                  ),
+                  SizedBox(height: 5,),
+                  Container(
+                    width: double.infinity,
+                    height: 1,
+                    color: Color(0xFFE3E3E3),
+                  ),
+                  SizedBox(height: 5,),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 20),
+                    child: Text(
+                      carPlateNumber,
+                      style: StyleManager.primeStyle.copyWith(
+                          color: Color(0xFF475569)
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 5,),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 20),
+                    child: Text(
+                      carNumber,
+                      style: StyleManager.primeStyle.copyWith(
+                          fontSize: 12,
+                          fontFamily: 'Montserrat',
+                          color: Color(0xFF475569)
+                      ),
+                    ),
+                  ),
+                ],
+              )
+          ),
+          SizedBox(width: 10,),
+          Expanded(
+              child: Directionality(
+                textDirection: TextDirection.rtl,
+                child: Image.asset(
+                  imagePath,
+                  matchTextDirection: true,
+                ),
+              )
+
+          ),
+        ],
+      ),
+      Expanded(child: Container()),
+      Padding(
+        padding: const EdgeInsets.only(left: 20, right: 20),
+        child: Row(
+          children: [
+            Expanded(
+              child: InkWell(
+                onTap: (){
+                  AppCubit.get(context).changeNavBarIndex(1);
+                  AppCubit.get(context).navigatorKey.currentState?.push(
+                    MaterialPageRoute(
+                      builder:
+                          (context) =>
+                          ServicesScreen(),
+                    ),
+                  );
+                },
+                child: Container(
+                  width: double.infinity,
+                  height: 40,
+                  decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      boxShadow: [
+                        BoxShadow(
+                            blurRadius: 4,
+                            offset: Offset(0, 0),
+                            color: Colors.black12
+                        )
+                      ]
+                  ),
+                  child: Center(
+                    child: Text(
+                      'حجز خدمة',
+                      style: StyleManager.primeStyle.copyWith(
+                          fontSize: 12,
+                          color: Color(0xFF475569)
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(width: 10,),
+            Expanded(
+              child: InkWell(
+                onTap: (){
+                  showDeletingDialog(context);
+                },
+                child: Container(
+                  width: double.infinity,
+                  height: 40,
+                  decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                          color: Color(0xFFD12E34)
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                            blurRadius: 4,
+                            offset: Offset(0, 0),
+                            color: Colors.black12
+                        )
+                      ]
+                  ),
+                  child: Center(
+                    child: Text(
+                      'حذف',
+                      style: StyleManager.primeStyle.copyWith(
+                          fontSize: 12,
+                          color: Color(0xFFD12E34)
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      )
+    ],
+  ),
+);
+
+Widget vehicleCardBuilder() => BuildCondition(
+  condition: true,
+  builder:
+      (context) => ListView.separated(
+    clipBehavior: Clip.none,
+    shrinkWrap: true,
+    scrollDirection: Axis.vertical,
+    physics: BouncingScrollPhysics(),
+    itemBuilder:
+        (context, index) => vehicleCard(
+            imagePath: 'assets/images/car.png',
+            carName: 'Suzuki',
+            carModel: 'Suzuki Baleno',
+            carPlateNumber: 'ق ن و 1234',
+            carNumber: 'VF1ABCD1234567890',
+            context: context),
+    separatorBuilder: (context, index) => SizedBox(height: 20),
+    itemCount: 1,
+  ),
+  fallback:
+      (context) => Center(
+    child: CircularProgressIndicator(color: ColorManager.primeColor),
   ),
 );
 
