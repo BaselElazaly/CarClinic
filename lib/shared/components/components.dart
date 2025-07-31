@@ -1,6 +1,7 @@
 import 'package:buildcondition/buildcondition.dart';
 import 'package:cars_project/modules/Home/Center_detailes.dart';
 import 'package:cars_project/modules/Services/servicesScreen.dart';
+import 'package:cars_project/modules/Vehicles/carDetailes.dart';
 import 'package:cars_project/shared/styles/colors.dart';
 import 'package:cars_project/shared/styles/styles.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'dart:ui';
 
 import 'package:flutter_svg/svg.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../models/services_data.dart';
 import '../../modules/Home/Booking.dart';
@@ -39,6 +41,7 @@ Widget loginButton({
   required String textButton,
   required Color textColor,
   double widthBoarder = 1,
+  List<BoxShadow>? boxShadow,
 }) => Material(
   color: Colors.transparent,
   child: InkWell(
@@ -51,6 +54,7 @@ Widget loginButton({
         color: bgColor,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: radiusColor, width: widthBoarder),
+        boxShadow: boxShadow,
       ),
       child: Center(
         child: Text(
@@ -103,6 +107,8 @@ Widget defaultFormField({
   bool isPasswordField = false,
   bool isContactField = false,
   bool readOnly = false,
+  TextAlign textAlign = TextAlign.right,
+  String fontFamily = 'Cairo',
   FocusNode? focusNode,
 
   Widget? suffixIcon,
@@ -160,11 +166,11 @@ Widget defaultFormField({
                       },
                       onTap: onTap,
                       textDirection: TextDirection.ltr,
-                      textAlign: TextAlign.right,
+                      textAlign: textAlign,
                       cursorColor: ColorManager.primeColor,
                       style: StyleManager.primeStyle.copyWith(
                         fontSize: 12,
-                        fontFamily: 'Cairo',
+                        fontFamily: fontFamily,
                       ),
                       decoration: InputDecoration(
                         hintText: hintText,
@@ -354,6 +360,7 @@ Widget defaultDropdownField({
   required void Function(String?) onChanged,
   required bool isHeadText,
   String hintText = '',
+  String fontFamily = 'GE',
   Color hintTextColor = ColorManager.primeColor,
 }) {
   return Column(
@@ -397,7 +404,7 @@ Widget defaultDropdownField({
                         style: StyleManager.primeStyle.copyWith(
                           fontSize: 12,
                           color: hintTextColor,
-                          fontFamily: 'GE'
+                          fontFamily: 'GE',
                         ),
                       ),
                       icon: Padding(
@@ -408,7 +415,10 @@ Widget defaultDropdownField({
                         ),
                       ),
                       dropdownColor: Colors.white,
-                      style: StyleManager.primeStyle.copyWith(fontSize: 14),
+                      style: StyleManager.primeStyle.copyWith(
+                        fontSize: 14,
+                        fontFamily: fontFamily,
+                      ),
                       onChanged: (val) {
                         field.didChange(val);
                         onChanged(val);
@@ -480,20 +490,21 @@ Widget serviceCenterCard({
 }) => Material(
   color: Colors.transparent,
   child: InkWell(
-      onTap: () {
-        Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute(
-            builder: (context) => CenterDetailesScreen(
-              name: name,
-              address: address,
-              imagePath: imagePath,
-              rating: rating,
-              reviewCount: reviewCount,
-            ),
-          ),
-        );
-      },
-      borderRadius: BorderRadius.circular(borderRadius),
+    onTap: () {
+      Navigator.of(context, rootNavigator: true).push(
+        MaterialPageRoute(
+          builder:
+              (context) => CenterDetailesScreen(
+                name: name,
+                address: address,
+                imagePath: imagePath,
+                rating: rating,
+                reviewCount: reviewCount,
+              ),
+        ),
+      );
+    },
+    borderRadius: BorderRadius.circular(borderRadius),
     child: Container(
       height: MediaQuery.of(context).size.height * 0.17,
       margin: EdgeInsets.all(5),
@@ -951,7 +962,8 @@ Widget reviewCardBuilder() => BuildCondition(
         itemBuilder: (context, index) {
           return reviewCard(
             userName: 'Gautaum Singh',
-            reviewText: 'تعتبر الخدمة المقدمة خيارًا جيدًا للحفاظ على السيارة تحت السيطرة . أرشحه بشدة ',
+            reviewText:
+                'تعتبر الخدمة المقدمة خيارًا جيدًا للحفاظ على السيارة تحت السيطرة . أرشحه بشدة ',
             rating: 3.5,
           );
         },
@@ -964,30 +976,24 @@ Widget reviewCardBuilder() => BuildCondition(
       ),
 );
 
-Widget fieldBuilder ({
+Widget fieldBuilder({
   required String iconLocation,
   required String headerText,
   required Widget body,
-  double? height
+  double? height,
 }) => Column(
   crossAxisAlignment: CrossAxisAlignment.start,
   children: [
     Row(
       children: [
-        SvgPicture.asset(
-          iconLocation,
-          width: 20,
-          height: 20,
-        ),
+        SvgPicture.asset(iconLocation, width: 20, height: 20),
         Text(
           ' $headerText',
-          style: StyleManager.primeStyle.copyWith(
-            color: Color(0xFF475569),
-          ),
+          style: StyleManager.primeStyle.copyWith(color: Color(0xFF475569)),
         ),
       ],
     ),
-    SizedBox(height: height ?? 0,),
+    SizedBox(height: height ?? 0),
     body,
     SizedBox(height: 20),
   ],
@@ -1020,12 +1026,14 @@ Widget serviceButton({
       curve: Curves.easeInOut,
       height: height,
       width: width,
-     // margin: margin ?? const EdgeInsets.symmetric(vertical: 4, horizontal: 16),
-      padding: padding ?? const EdgeInsets.symmetric(vertical: 8, horizontal: 14),
+      // margin: margin ?? const EdgeInsets.symmetric(vertical: 4, horizontal: 16),
+      padding:
+          padding ?? const EdgeInsets.symmetric(vertical: 8, horizontal: 14),
       decoration: BoxDecoration(
-        color: isSelected
-            ? (selectedColor ??  ColorManager.primeColor) // رمادي
-            : (unselectedColor ?? Colors.white), // أبيض
+        color:
+            isSelected
+                ? (selectedColor ?? ColorManager.primeColor) // رمادي
+                : (unselectedColor ?? Colors.white), // أبيض
         borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
@@ -1052,31 +1060,32 @@ Widget serviceButton({
                 // ),
                 // borderRadius: BorderRadius.circular(4),
               ),
-              child: isSelected && selectedIconPath != null
-                  ? Padding(
-                padding: const EdgeInsets.all(2),
-                child: SvgPicture.asset(
-                  selectedIconPath,
-                  width: 18,
-                  height: 18,
-                ),
-              )
-                  : !isSelected && unselectedIconPath != null
-                  ? Padding(
-                padding: const EdgeInsets.all(2),
-                child: SvgPicture.asset(
-                  unselectedIconPath,
-                  width: 18,
-                  height: 18,
-                ),
-              )
-                  : isSelected
-                  ? const Icon(
-                Icons.check,
-                size: 16,
-                color: Color(0xFF6B7280),
-              )
-                  : null,
+              child:
+                  isSelected && selectedIconPath != null
+                      ? Padding(
+                        padding: const EdgeInsets.all(2),
+                        child: SvgPicture.asset(
+                          selectedIconPath,
+                          width: 18,
+                          height: 18,
+                        ),
+                      )
+                      : !isSelected && unselectedIconPath != null
+                      ? Padding(
+                        padding: const EdgeInsets.all(2),
+                        child: SvgPicture.asset(
+                          unselectedIconPath,
+                          width: 18,
+                          height: 18,
+                        ),
+                      )
+                      : isSelected
+                      ? const Icon(
+                        Icons.check,
+                        size: 16,
+                        color: Color(0xFF6B7280),
+                      )
+                      : null,
             ),
             const Spacer(),
             // النص
@@ -1085,9 +1094,10 @@ Widget serviceButton({
               style: TextStyle(
                 fontSize: fontSize ?? 12,
                 fontWeight: fontWeight ?? FontWeight.w500,
-                color: isSelected
-                    ? (selectedTextColor ?? Colors.white)
-                    : (unselectedTextColor ??  ColorManager.primeColor),
+                color:
+                    isSelected
+                        ? (selectedTextColor ?? Colors.white)
+                        : (unselectedTextColor ?? ColorManager.primeColor),
               ),
             ),
           ],
@@ -1112,7 +1122,9 @@ Widget processingOrderCard({
     padding: EdgeInsets.symmetric(vertical: 12),
     decoration: BoxDecoration(
       color: Colors.white,
-      boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 0))],
+      boxShadow: [
+        BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 0)),
+      ],
       borderRadius: BorderRadius.circular(8),
     ),
     child: Column(
@@ -1130,29 +1142,37 @@ Widget processingOrderCard({
                   decoration: BoxDecoration(
                     color: getStatusBgColor(status),
                     border: Border.all(
-                        color: getStatusBoarderColor(status),
-                        width: 0.5
+                      color: getStatusBoarderColor(status),
+                      width: 0.5,
                     ),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text(status, style: StyleManager.primeStyle.copyWith(fontSize: 12, color: getStatusBoarderColor(status))),
+                  child: Text(
+                    status,
+                    style: StyleManager.primeStyle.copyWith(
+                      fontSize: 12,
+                      color: getStatusBoarderColor(status),
+                    ),
+                  ),
                 ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                          name,
-                          style: StyleManager.primeStyle.copyWith(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700
-                          ),
+                        name,
+                        style: StyleManager.primeStyle.copyWith(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                      Text(address,
-                          style: StyleManager.primeStyle.copyWith(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500
-                          )),
+                      Text(
+                        address,
+                        style: StyleManager.primeStyle.copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -1161,11 +1181,7 @@ Widget processingOrderCard({
           ),
         ),
         SizedBox(height: 10),
-        Container(
-          height: 1,
-          width: double.infinity,
-          color: Color(0xFFE3E3E3),
-        ),
+        Container(height: 1, width: double.infinity, color: Color(0xFFE3E3E3)),
         SizedBox(height: 10),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 21),
@@ -1175,16 +1191,25 @@ Widget processingOrderCard({
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                    service,
-                    style: StyleManager.primeStyle.copyWith(color: Color(0xFF475569))),
+                  service,
+                  style: StyleManager.primeStyle.copyWith(
+                    color: Color(0xFF475569),
+                  ),
+                ),
                 SizedBox(height: 5),
                 Text(
-                    'التاريخ:   $date',
-                    style: StyleManager.primeStyle.copyWith(fontSize: 12, color: Color(0xFF475569)),
+                  'التاريخ:   $date',
+                  style: StyleManager.primeStyle.copyWith(
+                    fontSize: 12,
+                    color: Color(0xFF475569),
+                  ),
                 ),
                 Text(
-                    'الوقت:   $time',
-                    style: StyleManager.primeStyle.copyWith(fontSize: 12, color: Color(0xFF475569))
+                  'الوقت:   $time',
+                  style: StyleManager.primeStyle.copyWith(
+                    fontSize: 12,
+                    color: Color(0xFF475569),
+                  ),
                 ),
               ],
             ),
@@ -1205,7 +1230,12 @@ Widget processingOrderCard({
                         context,
                         PageRouteBuilder(
                           transitionDuration: Duration(milliseconds: 300),
-                          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                          transitionsBuilder: (
+                            context,
+                            animation,
+                            secondaryAnimation,
+                            child,
+                          ) {
                             return FadeTransition(
                               opacity: CurvedAnimation(
                                 parent: animation,
@@ -1214,16 +1244,17 @@ Widget processingOrderCard({
                               child: child,
                             );
                           },
-                          pageBuilder: (context, animation, secondaryAnimation) => BookingScreen(
-                            name: name,
-                            address: address,
-                            imagePath: imagePath,
-                          ),
+                          pageBuilder:
+                              (context, animation, secondaryAnimation) =>
+                                  BookingScreen(
+                                    name: name,
+                                    address: address,
+                                    imagePath: imagePath,
+                                  ),
                         ),
                       );
-                    } else if (status == 'تأجيل'){
-
-                    }else {
+                    } else if (status == 'تأجيل') {
+                    } else {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text('لا توجد صفحة لهذا الحالة')),
                       );
@@ -1238,35 +1269,43 @@ Widget processingOrderCard({
                     ),
                     child: Text(
                       getStatusTxtButton(status),
-                      style: StyleManager.primeStyle.copyWith(fontSize: 12, color: Colors.white),
+                      style: StyleManager.primeStyle.copyWith(
+                        fontSize: 12,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),
               ),
 
               SizedBox(width: 10),
-              Expanded(child: Container(
-                alignment: Alignment.center,
-                padding: EdgeInsets.symmetric(vertical: 10),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                  boxShadow: [
-                    BoxShadow(
-                      offset: Offset(0, 0),
-                      blurRadius: 4,
-                      color: Colors.black12
-                    )
-                  ]
-                ),
-                child: Text(
+              Expanded(
+                child: Container(
+                  alignment: Alignment.center,
+                  padding: EdgeInsets.symmetric(vertical: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8),
+                    boxShadow: [
+                      BoxShadow(
+                        offset: Offset(0, 0),
+                        blurRadius: 4,
+                        color: Colors.black12,
+                      ),
+                    ],
+                  ),
+                  child: Text(
                     'اتصال',
-                  style: StyleManager.primeStyle.copyWith(fontSize: 12, color: Color(0xFF475569)),
+                    style: StyleManager.primeStyle.copyWith(
+                      fontSize: 12,
+                      color: Color(0xFF475569),
+                    ),
+                  ),
                 ),
-              )),
+              ),
             ],
           ),
-        )
+        ),
       ],
     ),
   ),
@@ -1288,7 +1327,9 @@ Widget lastOrderCard({
     padding: EdgeInsets.symmetric(vertical: 12),
     decoration: BoxDecoration(
       color: Colors.white,
-      boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 0))],
+      boxShadow: [
+        BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 0)),
+      ],
       borderRadius: BorderRadius.circular(8),
     ),
     child: Column(
@@ -1306,12 +1347,18 @@ Widget lastOrderCard({
                   decoration: BoxDecoration(
                     color: getStatusBgColor(status),
                     border: Border.all(
-                        color: getStatusBoarderColor(status),
-                        width: 0.5
+                      color: getStatusBoarderColor(status),
+                      width: 0.5,
                     ),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text(status, style: StyleManager.primeStyle.copyWith(fontSize: 12, color: getStatusBoarderColor(status))),
+                  child: Text(
+                    status,
+                    style: StyleManager.primeStyle.copyWith(
+                      fontSize: 12,
+                      color: getStatusBoarderColor(status),
+                    ),
+                  ),
                 ),
                 Expanded(
                   child: Column(
@@ -1320,15 +1367,17 @@ Widget lastOrderCard({
                       Text(
                         name,
                         style: StyleManager.primeStyle.copyWith(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                      Text(address,
-                          style: StyleManager.primeStyle.copyWith(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500
-                          )),
+                      Text(
+                        address,
+                        style: StyleManager.primeStyle.copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -1337,11 +1386,7 @@ Widget lastOrderCard({
           ),
         ),
         SizedBox(height: 10),
-        Container(
-          height: 1,
-          width: double.infinity,
-          color: Color(0xFFE3E3E3),
-        ),
+        Container(height: 1, width: double.infinity, color: Color(0xFFE3E3E3)),
         SizedBox(height: 10),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 21),
@@ -1353,8 +1398,11 @@ Widget lastOrderCard({
                 Row(
                   children: [
                     Text(
-                        service,
-                        style: StyleManager.primeStyle.copyWith(color: Color(0xFF475569))),
+                      service,
+                      style: StyleManager.primeStyle.copyWith(
+                        color: Color(0xFF475569),
+                      ),
+                    ),
                     Expanded(child: Container()),
                     Row(
                       children: [
@@ -1398,11 +1446,17 @@ Widget lastOrderCard({
                 SizedBox(height: 5),
                 Text(
                   'التاريخ:   $date',
-                  style: StyleManager.primeStyle.copyWith(fontSize: 12, color: Color(0xFF475569)),
+                  style: StyleManager.primeStyle.copyWith(
+                    fontSize: 12,
+                    color: Color(0xFF475569),
+                  ),
                 ),
                 Text(
-                    'الوقت:   $time',
-                    style: StyleManager.primeStyle.copyWith(fontSize: 12, color: Color(0xFF475569))
+                  'الوقت:   $time',
+                  style: StyleManager.primeStyle.copyWith(
+                    fontSize: 12,
+                    color: Color(0xFF475569),
+                  ),
                 ),
               ],
             ),
@@ -1411,40 +1465,55 @@ Widget lastOrderCard({
         SizedBox(height: 10),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 21),
-          child: Expanded(child: InkWell(
-            onTap: (){
-              Navigator.push(
-                context,
-                PageRouteBuilder(
-                  transitionDuration: Duration(milliseconds: 300),
-                  transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                    return FadeTransition(
-                      opacity: CurvedAnimation(
-                        parent: animation,
-                        curve: Curves.easeOut,
-                      ),
-                      child: child,
-                    );
-                  },
-                  pageBuilder: (context, animation, secondaryAnimation) => BookingScreen(
-                    name: name,
-                    address: address,
-                    imagePath: imagePath,
+          child: Expanded(
+            child: InkWell(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  PageRouteBuilder(
+                    transitionDuration: Duration(milliseconds: 300),
+                    transitionsBuilder: (
+                      context,
+                      animation,
+                      secondaryAnimation,
+                      child,
+                    ) {
+                      return FadeTransition(
+                        opacity: CurvedAnimation(
+                          parent: animation,
+                          curve: Curves.easeOut,
+                        ),
+                        child: child,
+                      );
+                    },
+                    pageBuilder:
+                        (context, animation, secondaryAnimation) =>
+                            BookingScreen(
+                              name: name,
+                              address: address,
+                              imagePath: imagePath,
+                            ),
+                  ),
+                );
+              },
+              child: Container(
+                alignment: Alignment.center,
+                padding: EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(
+                  color: ColorManager.primeColor,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  getStatusTxtButton(status),
+                  style: StyleManager.primeStyle.copyWith(
+                    fontSize: 12,
+                    color: Colors.white,
                   ),
                 ),
-              );
-            },
-            child: Container(
-              alignment: Alignment.center,
-              padding: EdgeInsets.symmetric(vertical: 10),
-              decoration: BoxDecoration(
-                color: ColorManager.primeColor,
-                borderRadius: BorderRadius.circular(8),
               ),
-              child: Text(getStatusTxtButton(status), style: StyleManager.primeStyle.copyWith(fontSize: 12,color: Colors.white)),
             ),
-          )),
-        )
+          ),
+        ),
       ],
     ),
   ),
@@ -1452,231 +1521,246 @@ Widget lastOrderCard({
 
 Widget processingOrderCardBuilder() => BuildCondition(
   condition: true,
-  fallback: (context) => Center(
-    child: CircularProgressIndicator(color: ColorManager.primeColor),
-  ),
-  builder: (context) => ListView.separated(
-    clipBehavior: Clip.none,
-    shrinkWrap: true,
-    scrollDirection: Axis.vertical,
-    physics: BouncingScrollPhysics(),
-    itemBuilder: (context, index) {
-      List<String> statusList = ['مقبول','إعتذار','تأجيل'];
-      return processingOrderCard(
-          status: statusList[index],
-          context: context,
-          imagePath: 'assets/images/testServices.png',
-          name: 'الميكانيكي',
-          address: 'مدينة نصر - القاهرة',
-          service: 'خدمة السيارة',
-          date: '20  ديسمبر  2024',
-          time: '00 : 3 - 00 : 4 مساءً'
-      );
-    },
-    separatorBuilder: (context, index) => SizedBox(height: 20),
-    itemCount: 3,
-  ),
+  fallback:
+      (context) => Center(
+        child: CircularProgressIndicator(color: ColorManager.primeColor),
+      ),
+  builder:
+      (context) => ListView.separated(
+        clipBehavior: Clip.none,
+        shrinkWrap: true,
+        scrollDirection: Axis.vertical,
+        physics: BouncingScrollPhysics(),
+        itemBuilder: (context, index) {
+          List<String> statusList = ['مقبول', 'إعتذار', 'تأجيل'];
+          return processingOrderCard(
+            status: statusList[index],
+            context: context,
+            imagePath: 'assets/images/testServices.png',
+            name: 'الميكانيكي',
+            address: 'مدينة نصر - القاهرة',
+            service: 'خدمة السيارة',
+            date: '20  ديسمبر  2024',
+            time: '00 : 3 - 00 : 4 مساءً',
+          );
+        },
+        separatorBuilder: (context, index) => SizedBox(height: 20),
+        itemCount: 3,
+      ),
 );
 
 Widget lastOrderCardBuilder() => BuildCondition(
   condition: true,
-  fallback: (context) => Center(
-    child: CircularProgressIndicator(color: ColorManager.primeColor),
-  ),
-  builder: (context) => ListView.separated(
-    clipBehavior: Clip.none,
-    shrinkWrap: true,
-    scrollDirection: Axis.vertical,
-    physics: BouncingScrollPhysics(),
-    itemBuilder: (context, index) {
-      List<String> statusList = ['تم الإنهاء'];
-      return lastOrderCard(
-          status: statusList[index],
-          context: context,
-          imagePath: 'assets/images/testServices.png',
-          name: 'الميكانيكي',
-          address: 'مدينة نصر - القاهرة',
-          service: 'خدمة السيارة',
-          date: '20  ديسمبر  2024',
-          time: '00 : 3 - 00 : 4 مساءً',
-          rating: 4.5
-      );
-    },
-    separatorBuilder: (context, index) => SizedBox(height: 20),
-    itemCount: 1,
-  ),
+  fallback:
+      (context) => Center(
+        child: CircularProgressIndicator(color: ColorManager.primeColor),
+      ),
+  builder:
+      (context) => ListView.separated(
+        clipBehavior: Clip.none,
+        shrinkWrap: true,
+        scrollDirection: Axis.vertical,
+        physics: BouncingScrollPhysics(),
+        itemBuilder: (context, index) {
+          List<String> statusList = ['تم الإنهاء'];
+          return lastOrderCard(
+            status: statusList[index],
+            context: context,
+            imagePath: 'assets/images/testServices.png',
+            name: 'الميكانيكي',
+            address: 'مدينة نصر - القاهرة',
+            service: 'خدمة السيارة',
+            date: '20  ديسمبر  2024',
+            time: '00 : 3 - 00 : 4 مساءً',
+            rating: 4.5,
+          );
+        },
+        separatorBuilder: (context, index) => SizedBox(height: 20),
+        itemCount: 1,
+      ),
 );
 
 Widget vehicleCard({
   required String imagePath,
-  required String carName,
+  required String carBrand,
   required String carModel,
   required String carPlateNumber,
   required String carNumber,
+  required String carDate,
+  required XFile? carImage,
+  required XFile? plateImage,
+  required XFile? forwardLicenseImage,
+  required XFile? backwardLicenseImage,
   required BuildContext context,
-}) => Container(
-  width: double.infinity,
-  height: MediaQuery.of(context).size.height*0.28,
-  padding: EdgeInsets.only(top: 20, bottom: 20,),
-  decoration: BoxDecoration(
+}) => InkWell(
+  onTap: () {
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute(
+        builder:
+            (context) => CarDetailesScreen(
+              carImage: carImage,
+              carNumber: carNumber,
+              carPlateNumber: carPlateNumber,
+              plateImage: plateImage,
+              forwardLicenseImage: forwardLicenseImage,
+              backwardLicenseImage: backwardLicenseImage,
+              carBrand: carBrand,
+              carModel: carModel,
+              carDate: carDate,
+            ),
+      ),
+    );
+  },
+  child: Container(
+    width: double.infinity,
+    height: MediaQuery.of(context).size.height * 0.28,
+    padding: EdgeInsets.only(top: 20, bottom: 20),
+    decoration: BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(8),
       boxShadow: [
-        BoxShadow(
-            blurRadius: 4,
-            offset: Offset(0, 0),
-            color: Colors.black12
-        )
-      ]
-  ),
-  child: Column(
-    children: [
-      Row(
-        children: [
-          Expanded(
+        BoxShadow(blurRadius: 4, offset: Offset(0, 0), color: Colors.black12),
+      ],
+    ),
+    child: Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
                     padding: const EdgeInsets.only(right: 20),
                     child: Text(
-                      carName,
-                      style: StyleManager.primeStyle.copyWith(fontSize: 20, fontWeight: FontWeight.w700),
+                      carBrand,
+                      style: StyleManager.primeStyle.copyWith(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   Padding(
                     padding: const EdgeInsets.only(right: 20),
-                    child: Text(
-                      carModel,
-                      style: StyleManager.primeStyle,
-                    ),
+                    child: Text(carModel, style: StyleManager.primeStyle),
                   ),
-                  SizedBox(height: 5,),
+                  SizedBox(height: 5),
                   Container(
                     width: double.infinity,
                     height: 1,
                     color: Color(0xFFE3E3E3),
                   ),
-                  SizedBox(height: 5,),
+                  SizedBox(height: 5),
                   Padding(
                     padding: const EdgeInsets.only(right: 20),
                     child: Text(
                       carPlateNumber,
                       style: StyleManager.primeStyle.copyWith(
-                          color: Color(0xFF475569)
+                        color: Color(0xFF475569),
                       ),
                     ),
                   ),
-                  SizedBox(height: 5,),
+                  SizedBox(height: 5),
                   Padding(
                     padding: const EdgeInsets.only(right: 20),
                     child: Text(
                       carNumber,
                       style: StyleManager.primeStyle.copyWith(
-                          fontSize: 12,
-                          fontFamily: 'Montserrat',
-                          color: Color(0xFF475569)
+                        fontSize: 12,
+                        fontFamily: 'Montserrat',
+                        color: Color(0xFF475569),
                       ),
                     ),
                   ),
                 ],
-              )
-          ),
-          SizedBox(width: 10,),
-          Expanded(
-              child: Directionality(
-                textDirection: TextDirection.rtl,
-                child: Image.asset(
-                  imagePath,
-                  matchTextDirection: true,
-                ),
-              )
-
-          ),
-        ],
-      ),
-      Expanded(child: Container()),
-      Padding(
-        padding: const EdgeInsets.only(left: 20, right: 20),
-        child: Row(
-          children: [
-            Expanded(
-              child: InkWell(
-                onTap: (){
-                  AppCubit.get(context).changeNavBarIndex(1);
-                  AppCubit.get(context).navigatorKey.currentState?.push(
-                    MaterialPageRoute(
-                      builder:
-                          (context) =>
-                          ServicesScreen(),
-                    ),
-                  );
-                },
-                child: Container(
-                  width: double.infinity,
-                  height: 40,
-                  decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      boxShadow: [
-                        BoxShadow(
-                            blurRadius: 4,
-                            offset: Offset(0, 0),
-                            color: Colors.black12
-                        )
-                      ]
-                  ),
-                  child: Center(
-                    child: Text(
-                      'حجز خدمة',
-                      style: StyleManager.primeStyle.copyWith(
-                          fontSize: 12,
-                          color: Color(0xFF475569)
-                      ),
-                    ),
-                  ),
-                ),
               ),
             ),
-            SizedBox(width: 10,),
+            SizedBox(width: 10),
             Expanded(
-              child: InkWell(
-                onTap: (){
-                  showDeletingDialog(context);
-                },
-                child: Container(
-                  width: double.infinity,
-                  height: 40,
-                  decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                          color: Color(0xFFD12E34)
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                            blurRadius: 4,
-                            offset: Offset(0, 0),
-                            color: Colors.black12
-                        )
-                      ]
-                  ),
-                  child: Center(
-                    child: Text(
-                      'حذف',
-                      style: StyleManager.primeStyle.copyWith(
-                          fontSize: 12,
-                          color: Color(0xFFD12E34)
-                      ),
-                    ),
-                  ),
-                ),
+              child: Directionality(
+                textDirection: TextDirection.rtl,
+                child: Image.asset(imagePath, matchTextDirection: true),
               ),
             ),
           ],
         ),
-      )
-    ],
+        Expanded(child: Container()),
+        Padding(
+          padding: const EdgeInsets.only(left: 20, right: 20),
+          child: Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  onTap: () {
+                    AppCubit.get(context).changeNavBarIndex(1);
+                    AppCubit.get(context).navigatorKey.currentState?.push(
+                      MaterialPageRoute(builder: (context) => ServicesScreen()),
+                    );
+                  },
+                  child: Container(
+                    width: double.infinity,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      boxShadow: [
+                        BoxShadow(
+                          blurRadius: 4,
+                          offset: Offset(0, 0),
+                          color: Colors.black12,
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: Text(
+                        'حجز خدمة',
+                        style: StyleManager.primeStyle.copyWith(
+                          fontSize: 12,
+                          color: Color(0xFF475569),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(width: 10),
+              Expanded(
+                child: InkWell(
+                  onTap: () {
+                    showDeletingDialog(context);
+                  },
+                  child: Container(
+                    width: double.infinity,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Color(0xFFD12E34)),
+                      boxShadow: [
+                        BoxShadow(
+                          blurRadius: 4,
+                          offset: Offset(0, 0),
+                          color: Colors.black12,
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: Text(
+                        'حذف',
+                        style: StyleManager.primeStyle.copyWith(
+                          fontSize: 12,
+                          color: Color(0xFFD12E34),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
   ),
 );
 
@@ -1684,25 +1768,31 @@ Widget vehicleCardBuilder() => BuildCondition(
   condition: true,
   builder:
       (context) => ListView.separated(
-    clipBehavior: Clip.none,
-    shrinkWrap: true,
-    scrollDirection: Axis.vertical,
-    physics: BouncingScrollPhysics(),
-    itemBuilder:
-        (context, index) => vehicleCard(
-            imagePath: 'assets/images/car.png',
-            carName: 'Suzuki',
-            carModel: 'Suzuki Baleno',
-            carPlateNumber: 'ق ن و 1234',
-            carNumber: 'VF1ABCD1234567890',
-            context: context),
-    separatorBuilder: (context, index) => SizedBox(height: 20),
-    itemCount: 1,
-  ),
+        clipBehavior: Clip.none,
+        shrinkWrap: true,
+        scrollDirection: Axis.vertical,
+        physics: BouncingScrollPhysics(),
+        itemBuilder:
+            (context, index) => vehicleCard(
+              imagePath: 'assets/images/car.png',
+              carImage: null,
+              carBrand: 'Suzuki',
+              carModel: 'Suzuki Baleno',
+              carPlateNumber: 'ق ن و 1234',
+              carNumber: 'VF1ABCD1234567890',
+              carDate: '2020',
+              plateImage: null,
+              forwardLicenseImage: null,
+              backwardLicenseImage: null,
+              context: context,
+            ),
+        separatorBuilder: (context, index) => SizedBox(height: 20),
+        itemCount: 1,
+      ),
   fallback:
       (context) => Center(
-    child: CircularProgressIndicator(color: ColorManager.primeColor),
-  ),
+        child: CircularProgressIndicator(color: ColorManager.primeColor),
+      ),
 );
 
 Color getStatusBoarderColor(String status) {
@@ -1710,7 +1800,7 @@ Color getStatusBoarderColor(String status) {
     return Color(0xFF11AD34);
   } else if (status == 'إعتذار') {
     return Color(0xFFEA4335);
-  } else if (status == 'تأجيل'){
+  } else if (status == 'تأجيل') {
     return Color(0xFFFB923C);
   } else {
     return Colors.grey;
@@ -1722,7 +1812,7 @@ Color getStatusBgColor(String status) {
     return Color(0xFF00CB87).withOpacity(0.1);
   } else if (status == 'إعتذار') {
     return Color(0xFFEA4335).withOpacity(0.1);
-  } else if (status == 'تأجيل'){
+  } else if (status == 'تأجيل') {
     return Color(0xFFFB923C).withOpacity(0.1);
   } else {
     return Colors.grey;
@@ -1734,7 +1824,7 @@ String getStatusTxtButton(String status) {
     return 'إنهاء';
   } else if (status == 'إعتذار' || status == 'تم الإنهاء') {
     return 'حجز مرة أخرى';
-  } else if (status == 'تأجيل'){
+  } else if (status == 'تأجيل') {
     return 'قبول';
   } else {
     return '';
@@ -1759,7 +1849,7 @@ void showRatingDialog(BuildContext context) {
               children: [
                 Text(
                   'ما تقييمك للخدمة ؟',
-                  style: StyleManager.primeStyle.copyWith(color: Colors.white)
+                  style: StyleManager.primeStyle.copyWith(color: Colors.white),
                 ),
                 SizedBox(height: 10),
                 Row(
@@ -1775,17 +1865,18 @@ void showRatingDialog(BuildContext context) {
                       },
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: isSelected
-                            ? SvgPicture.asset(
-                          'assets/icons/fullStar.svg',
-                          width: 28,
-                          height: 28,
-                        )
-                            : SvgPicture.asset(
-                            'assets/icons/emptyStar.svg',
-                          width: 28,
-                          height: 28,
-                        )
+                        child:
+                            isSelected
+                                ? SvgPicture.asset(
+                                  'assets/icons/fullStar.svg',
+                                  width: 28,
+                                  height: 28,
+                                )
+                                : SvgPicture.asset(
+                                  'assets/icons/emptyStar.svg',
+                                  width: 28,
+                                  height: 28,
+                                ),
                       ),
                     );
                   }),
@@ -1795,17 +1886,17 @@ void showRatingDialog(BuildContext context) {
                   height: 123,
                   padding: EdgeInsets.symmetric(horizontal: 16),
                   decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.transparent),
-                      boxShadow: [
-                        BoxShadow(
-                          blurRadius: 4,
-                          spreadRadius: 0,
-                          color: Colors.black12,
-                          offset: Offset(0, 0),
-                        )
-                      ]
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.transparent),
+                    boxShadow: [
+                      BoxShadow(
+                        blurRadius: 4,
+                        spreadRadius: 0,
+                        color: Colors.black12,
+                        offset: Offset(0, 0),
+                      ),
+                    ],
                   ),
                   child: Scrollbar(
                     child: SingleChildScrollView(
@@ -1813,14 +1904,12 @@ void showRatingDialog(BuildContext context) {
                         controller: feedbackController,
                         maxLines: null,
                         keyboardType: TextInputType.multiline,
-                        style: StyleManager.primeStyle.copyWith(
-                          fontSize: 12,
-                        ),
+                        style: StyleManager.primeStyle.copyWith(fontSize: 12),
                         decoration: InputDecoration(
                           hintText: 'ماهي مشكلتك ؟',
                           hintStyle: StyleManager.primeStyle.copyWith(
-                              fontSize: 12,
-                              color: ColorManager.secColor
+                            fontSize: 12,
+                            color: ColorManager.secColor,
                           ),
                           border: InputBorder.none,
                         ),
@@ -1869,30 +1958,33 @@ void showDeletingDialog(BuildContext context) {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                SizedBox(height: 10,),
+                SizedBox(height: 10),
                 Text(
                   'هل أنت متأكد من حذف السيارة ؟',
-                  style: StyleManager.primeStyle.copyWith(color: Colors.white, fontSize: 15)
+                  style: StyleManager.primeStyle.copyWith(
+                    color: Colors.white,
+                    fontSize: 15,
+                  ),
                 ),
                 SizedBox(height: 10),
                 loginButton(
-                    onTap: (){
-                      Navigator.pop(context);
-                    },
-                    bgColor: Colors.white,
-                    radiusColor: Colors.white,
-                    textButton: 'تأكيد',
-                    textColor: ColorManager.primeColor
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  bgColor: Colors.white,
+                  radiusColor: Colors.white,
+                  textButton: 'تأكيد',
+                  textColor: ColorManager.primeColor,
                 ),
                 SizedBox(height: 5),
                 loginButton(
-                    onTap: (){
-                      Navigator.pop(context);
-                    },
-                    bgColor: ColorManager.primeColor,
-                    radiusColor: ColorManager.primeColor,
-                    textButton: 'إلغاء',
-                    textColor: Colors.white
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  bgColor: ColorManager.primeColor,
+                  radiusColor: ColorManager.primeColor,
+                  textButton: 'إلغاء',
+                  textColor: Colors.white,
                 ),
               ],
             );
@@ -1902,8 +1994,3 @@ void showDeletingDialog(BuildContext context) {
     },
   );
 }
-
-
-
-
-

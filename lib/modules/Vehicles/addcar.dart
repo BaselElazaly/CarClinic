@@ -113,12 +113,6 @@ class _AddCarScreenState extends State<AddCarScreen> {
                             decoration: BoxDecoration(
                               color: ColorManager.secColor,
                               borderRadius: BorderRadius.circular(12),
-                              image: carImage != null
-                                  ? DecorationImage(
-                                image: FileImage(File(carImage!.path)),
-                                fit: BoxFit.cover,
-                              )
-                                  : null,
                             ),
                             child: carImage == null
                                 ? Column(
@@ -138,8 +132,20 @@ class _AddCarScreenState extends State<AddCarScreen> {
                                 ),
                               ],
                             )
-                                : null,
-                          ),
+                                : Padding(
+                              padding: const EdgeInsets.all(6),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.file(
+                                  File(carImage!.path),
+                                  fit: BoxFit.cover,
+                                  width: double.infinity,
+                                  height: double.infinity,
+                                ),
+                              ),
+                            ),
+                          )
+
                         ),
                         SizedBox(height: 20,),
                         Container(
@@ -148,6 +154,7 @@ class _AddCarScreenState extends State<AddCarScreen> {
                             controller: carNumberController,
                             hintText: '',
                             headText: 'رقم الشاسيه',
+                            fontFamily: 'Montserrat',
                             validator: (String? value) {
                               if (value == null || value.isEmpty) {
                                 return 'من فضلك ادخل رقم الشاسيه';
@@ -169,6 +176,7 @@ class _AddCarScreenState extends State<AddCarScreen> {
                             controller: plateNumberController,
                             hintText: '',
                             headText: 'رقم اللوحة',
+                            fontFamily: 'GE',
                             validator: (String? value) {
                               if (value == null || value.isEmpty) {
                                 return 'من فضلك ادخل رقم اللوحة';
@@ -357,6 +365,7 @@ class _AddCarScreenState extends State<AddCarScreen> {
                             hintText: '     اختر',
                             hintTextColor: Color(0xFF94A3B8),
                             items: [],
+                            fontFamily: 'GE',
                             headText: 'السنة',
                             validator:
                                 (value) =>
