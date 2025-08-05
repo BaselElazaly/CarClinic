@@ -39,6 +39,7 @@ void main() async {
 class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final RouteObserver<ModalRoute<void>> routeObserver = RouteObserver<ModalRoute<void>>();
     return MaterialApp(
       locale: const Locale('ar', 'US'), // بدل 'ar', 'EG'
       supportedLocales: const [
@@ -60,6 +61,7 @@ class MyApp extends StatelessWidget {
         ),
       ),
       debugShowCheckedModeBanner: false,
+      navigatorObservers: [routeObserver],
       home: SplashScreen(),
     );
   }

@@ -43,7 +43,6 @@ class _CenterDetailesScreenState extends State<CenterDetailesScreen> {
       listener: (context, state) {},
       builder: (context, state) {
         return Scaffold(
-          key: scaffoldKey,
           backgroundColor: Colors.white,
           body: SafeArea(
             child: SingleChildScrollView(

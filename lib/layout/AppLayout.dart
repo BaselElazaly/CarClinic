@@ -1,5 +1,6 @@
 import 'package:cars_project/shared/styles/colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart';
 
@@ -17,53 +18,56 @@ class AppLayout extends StatelessWidget {
       listener: (context, state) {},
       builder: (context, state) {
         var cubit = AppCubit.get(context);
-
         return Directionality(
           textDirection: TextDirection.rtl,
-          child: Scaffold(
-            body: Navigator(
-              key: cubit.navigatorKey,
-              onGenerateRoute: (settings) {
-                return MaterialPageRoute(
-                  builder: (_) => cubit.screens[cubit.currentIndex],
-                );
-              },
-            ),
-            bottomNavigationBar: Container(
-              height: 80,
-              decoration: BoxDecoration(
-                color: ColorManager.primeColor,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 8,
-                    offset: Offset(0, -2),
+          child: PopScope(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, result) {
+              if (cubit.currentIndex != 0) {
+                cubit.changeNavBarIndex(0); // رجع للهوم
+              } else {
+                SystemNavigator.pop(); // اقفل التطبيق
+              }
+            },
+            child: Scaffold(
+              body: cubit.screens[cubit.currentIndex],
+              bottomNavigationBar: Container(
+                height: 80,
+                decoration: BoxDecoration(
+                  color: ColorManager.primeColor,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 8,
+                      offset: Offset(0, -2),
+                    ),
+                  ],
+                ),
+                child: BottomNavigationBar(
+                  items: cubit.bottomItems,
+                  currentIndex: cubit.currentIndex,
+                  backgroundColor: Colors.transparent,
+                  elevation: 0,
+                  selectedItemColor: const Color(0xFFFFFFFF),
+                  unselectedItemColor: const Color(0xFFC2C9D4),
+                  selectedLabelStyle: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
                   ),
-                ],
-              ),
-              child: BottomNavigationBar(
-                items: cubit.bottomItems,
-                currentIndex: cubit.currentIndex,
-                backgroundColor: Colors.transparent,
-                elevation: 0,
-                selectedItemColor: const Color(0xFFFFFFFF),
-                unselectedItemColor: const Color(0xFFC2C9D4),
-                selectedLabelStyle: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
+                  unselectedLabelStyle: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w400,
+                  ),
+                  type: BottomNavigationBarType.fixed,
+                  onTap: (index) {
+                    cubit.changeNavBarIndex(index);
+                  },
                 ),
-                unselectedLabelStyle: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w400,
-                ),
-                type: BottomNavigationBarType.fixed,
-                onTap: (index) {
-                  cubit.changeNavBarIndex(index);
-                },
               ),
             ),
           ),
         );
+
       },
     );
   }

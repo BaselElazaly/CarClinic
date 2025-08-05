@@ -237,6 +237,7 @@ Widget customFormField({
   bool isObscureText = false,
   bool isPasswordField = false,
   bool isContactField = false,
+  bool isHeadText = true,
   FocusNode? focusNode,
 
   Widget? suffixIcon,
@@ -244,11 +245,13 @@ Widget customFormField({
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Directionality(
-        textDirection: TextDirection.rtl,
-        child: Row(children: [Text(headText, style: StyleManager.primeStyle)]),
-      ),
-      SizedBox(height: 5),
+      if(isHeadText)
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: Row(children: [Text(headText, style: StyleManager.primeStyle)]),
+        ),
+      if(isHeadText)
+        SizedBox(height: 5),
       Theme(
         data: Theme.of(context).copyWith(
           textSelectionTheme: TextSelectionThemeData(
@@ -305,7 +308,7 @@ Widget customFormField({
                       decoration: InputDecoration(
                         hintText: hintText,
                         hintStyle: TextStyle(
-                          color: Color(0xFFC2C9D4),
+                          color: Color(0xFF94A3B8),
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                         ),
@@ -400,7 +403,7 @@ Widget defaultDropdownField({
                       value: items.contains(field.value) ? field.value : null,
                       isExpanded: true,
                       hint: Text(
-                        hintText,
+                        '    $hintText',
                         style: StyleManager.primeStyle.copyWith(
                           fontSize: 12,
                           color: hintTextColor,
@@ -416,7 +419,7 @@ Widget defaultDropdownField({
                       ),
                       dropdownColor: Colors.white,
                       style: StyleManager.primeStyle.copyWith(
-                        fontSize: 14,
+                        fontSize: 12,
                         fontFamily: fontFamily,
                       ),
                       onChanged: (val) {
@@ -474,6 +477,180 @@ Widget defaultDropdownField({
     ],
   );
 }
+
+Widget expansionMultiSelectDropdown({
+  required BuildContext context,
+  required String headText,
+  required List<String> items,
+  required List<String> selectedItems,
+  required void Function(List<String>) onChanged,
+  required ValueNotifier<bool> isExpanded,
+  String? Function(List<String>?)? validator,
+  bool isHeadText = true,
+  bool showMoreButton = false,
+  String hintText = 'اختر من القائمة',
+  VoidCallback? onMoreTap,
+}) {
+  return ValueListenableBuilder<bool>(
+    valueListenable: isExpanded,
+    builder: (context, expanded, _) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (isHeadText)
+            Directionality(
+              textDirection: TextDirection.rtl,
+              child: Text(headText, style: StyleManager.primeStyle),
+            ),
+          if (isHeadText) const SizedBox(height: 5),
+          GestureDetector(
+            onTap: () => isExpanded.value = !expanded,
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                boxShadow: [
+                  BoxShadow(
+                    color: Color(0x669A9A9A),
+                    blurRadius: 4,
+                    offset: Offset(0, 0),
+                  ),
+                ],
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                child: Row(
+                  textDirection: TextDirection.rtl,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      hintText,
+                      style: StyleManager.primeStyle.copyWith(
+                        color: Color(0xFF94A3B8),
+                        fontSize: 12,
+                      ),
+                    ),
+                    Icon(
+                      expanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                      color: Color(0xFF475569),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (expanded)
+            StatefulBuilder(
+              builder: (context, setState) {
+                return Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.vertical(bottom: Radius.circular(8)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black12,
+                        blurRadius: 4,
+                        offset: Offset(0, 0),
+                      ),
+                    ],
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: FormField<List<String>>(
+                      initialValue: selectedItems,
+                      validator: validator,
+                      builder: (state) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ...items.map((item) {
+                              return Directionality(
+                                textDirection: TextDirection.ltr,
+                                child: CheckboxListTile(
+                                  value: selectedItems.contains(item),
+                                  activeColor: Colors.white,
+                                  checkColor: Color(0xFF475569),
+                                  onChanged: (val) {
+                                    if (val == true) {
+                                      selectedItems.add(item);
+                                    } else {
+                                      selectedItems.remove(item);
+                                    }
+                                    onChanged(List<String>.from(selectedItems));
+                                    state.didChange(selectedItems);
+                                  },
+                                  controlAffinity: ListTileControlAffinity.leading,
+                                  contentPadding: EdgeInsets.zero,
+                                  visualDensity: VisualDensity(horizontal: 0, vertical: -4),
+                                  title: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      const Spacer(),
+                                      Text(
+                                        item,
+                                        style: StyleManager.primeStyle.copyWith(
+                                          fontSize: 12,
+                                          color: Color(0xFF475569),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                            if (state.hasError)
+                              Padding(
+                                padding: const EdgeInsets.only(right: 10, top: 4),
+                                child: Text(
+                                  state.errorText!,
+                                  style: TextStyle(color: Colors.red, fontSize: 12),
+                                ),
+                              ),
+                            if (showMoreButton && onMoreTap != null)
+                              GestureDetector(
+                                onTap: onMoreTap,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: Align(
+                                    alignment: Alignment.centerRight,
+                                    child: Container(
+                                      padding: const EdgeInsets.only(bottom: 0.1),
+                                      decoration: const BoxDecoration(
+                                        border: Border(
+                                          bottom: BorderSide(
+                                            color: Color(0xFF475569),
+                                            width: 1,
+                                          ),
+                                        ),
+                                      ),
+                                      child: Text(
+                                        'المزيد',
+                                        style: TextStyle(
+                                          height: 1.05,
+                                          fontSize: 14,
+                                          color: Color(0xFF475569),
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                );
+              },
+            ),
+        ],
+      );
+    },
+  );
+}
+
+
 
 Widget serviceCenterCard({
   required String name,
@@ -1795,6 +1972,186 @@ Widget vehicleCardBuilder() => BuildCondition(
       ),
 );
 
+Widget centerOrder({
+  required BuildContext context,
+  required String name,
+  required String address,
+  required String service,
+  required String date,
+  required String status,
+  required String imgPath,
+}) => Container(
+  decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(8),
+      boxShadow: [BoxShadow(
+          color: Colors.black12,
+          blurRadius: 4,
+          offset: Offset(0, 0)
+      )],
+      color: Colors.white
+  ),
+  width: double.infinity,
+  child: Column(
+    children: [
+      Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    style: StyleManager.primeStyle.copyWith(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700
+                    ),
+                  ),
+                  Text(
+                      address,
+                      style: StyleManager.primeStyle
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+              decoration: BoxDecoration(
+                  color: getStatusBgColor(status),
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(
+                    width: 0.5,
+                    color: getStatusBoarderColor(status)
+                  )
+              ),
+              child: Text(
+                  status,
+                style: StyleManager.primeStyle.copyWith(
+                  fontSize: 12,
+                  color: getStatusBoarderColor(status)
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      Divider(
+        height: 1,
+        color: Color(0xFFE3E3E3),
+      ),
+      Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    service,
+                    style: StyleManager.primeStyle.copyWith(
+                        color: Color(0xFF475569)
+                    ),
+                  ),
+                  SizedBox(height: 10,),
+                  Text(
+                      'التاريخ :   $date',
+                      style: StyleManager.primeStyle.copyWith(
+                          fontSize: 12,
+                          color: Color(0xFF475569)
+                      )
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              width: 70,
+              height: 70,
+              decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                  boxShadow: [BoxShadow(
+                      blurRadius: 4,
+                      offset: Offset(0, 0),
+                      color: Colors.black12
+                  )]
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.asset(
+                  imgPath,
+
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      if(status == 'مقبول')
+        Column(
+          children: [
+            InkWell(
+              onTap: (){
+                showDetailesDialog(context);
+              },
+              child: Container(
+                padding: const EdgeInsets.only(bottom: 0.1),
+                decoration: const BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      color: Color(0xFF475569),
+                      width: 1,
+                    ),
+                  ),
+                ),
+                child: Text(
+                  'إضافة ملاحظات ',
+                  style: TextStyle(
+                    height: 1.05,
+                    fontSize: 12,
+                    color: Color(0xFF475569),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(height: 10,)
+          ],
+        ),
+    ],
+  ),
+);
+
+Widget centerOrderBuilder () => BuildCondition(
+  condition: true,
+  fallback:
+      (context) => Center(
+    child: CircularProgressIndicator(color: ColorManager.primeColor),
+  ),
+  builder:
+      (context) => ListView.separated(
+    clipBehavior: Clip.none,
+    shrinkWrap: true,
+    scrollDirection: Axis.vertical,
+    physics: BouncingScrollPhysics(),
+    itemBuilder: (context, index) {
+      List<String> statusList = ['قيد الانتظار', 'مقبول'];
+      return centerOrder(
+        status: statusList[index],
+        context: context,
+        imgPath: 'assets/images/Kia.png',
+        name: 'Jenny Wilson',
+        address: 'مصر الجديدة - القاهرة',
+        service: 'التزييت - الإطارات والعجلات',
+        date: '20  ديسمبر  2024',
+      );
+    },
+    separatorBuilder: (context, index) => SizedBox(height: 20),
+    itemCount: 2,
+  ),
+);
+
 Color getStatusBoarderColor(String status) {
   if (status == 'مقبول' || status == 'تم الإنهاء') {
     return Color(0xFF11AD34);
@@ -1802,6 +2159,8 @@ Color getStatusBoarderColor(String status) {
     return Color(0xFFEA4335);
   } else if (status == 'تأجيل') {
     return Color(0xFFFB923C);
+  } else if (status == 'قيد الانتظار'){
+    return Color(0xFF304FFE);
   } else {
     return Colors.grey;
   }
@@ -1814,6 +2173,8 @@ Color getStatusBgColor(String status) {
     return Color(0xFFEA4335).withOpacity(0.1);
   } else if (status == 'تأجيل') {
     return Color(0xFFFB923C).withOpacity(0.1);
+  } else if (status == 'قيد الانتظار') {
+    return Color(0xFF304FFE).withOpacity(0.1);
   } else {
     return Colors.grey;
   }
@@ -1934,6 +2295,89 @@ void showRatingDialog(BuildContext context) {
                       ),
                     ),
                     child: Text('تقييم'),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      );
+    },
+  );
+}
+
+void showDetailesDialog(BuildContext context) {
+  TextEditingController feedbackController = TextEditingController();
+
+  showDialog(
+    context: context,
+    builder: (_) {
+      return AlertDialog(
+        backgroundColor: ColorManager.primeColor,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        content: StatefulBuilder(
+          builder: (context, setState) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  'ما ملاحظاتك للخدمة ؟',
+                  style: StyleManager.primeStyle.copyWith(color: Colors.white),
+                ),
+                SizedBox(height: 10),
+                Container(
+                  height: 123,
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.transparent),
+                    boxShadow: [
+                      BoxShadow(
+                        blurRadius: 4,
+                        spreadRadius: 0,
+                        color: Colors.black12,
+                        offset: Offset(0, 0),
+                      ),
+                    ],
+                  ),
+                  child: Scrollbar(
+                    child: SingleChildScrollView(
+                      child: TextFormField(
+                        controller: feedbackController,
+                        maxLines: null,
+                        keyboardType: TextInputType.multiline,
+                        style: StyleManager.primeStyle.copyWith(fontSize: 12),
+                        decoration: InputDecoration(
+                          hintText: 'ملاحظات',
+                          hintStyle: StyleManager.primeStyle.copyWith(
+                            fontSize: 12,
+                            color: ColorManager.secColor,
+                          ),
+                          border: InputBorder.none,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 10),
+                SizedBox(
+                  height: 40,
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      // هنا تقدر تبعت التقييم أو تغلق بس
+                      Navigator.pop(context);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: Color(0xFF475569),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: Text('إضافة'),
                   ),
                 ),
               ],

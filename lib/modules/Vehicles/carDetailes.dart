@@ -103,7 +103,6 @@ class _CarDetailesScreenState extends State<CarDetailesScreen> {
       listener: (context, state) {},
       builder: (context, state) {
         return Scaffold(
-          key: scaffoldKey,
           body: SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),

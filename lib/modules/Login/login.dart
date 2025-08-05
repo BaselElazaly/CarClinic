@@ -212,7 +212,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           loginButton(
                             onTap: () {
                               if (formkey.currentState?.validate() ?? false) {
-                                Navigator.pushReplacement(
+                                // ممكن تعيد تهيئة الكيوبت هنا لو حابب، حسب حالتك
+
+                                Navigator.pushAndRemoveUntil(
                                   context,
                                   PageRouteBuilder(
                                     transitionDuration: Duration(milliseconds: 300),
@@ -220,13 +222,14 @@ class _LoginScreenState extends State<LoginScreen> {
                                       return FadeTransition(
                                         opacity: CurvedAnimation(
                                           parent: animation,
-                                          curve: Curves.easeOut, // زي ease-out
+                                          curve: Curves.easeOut,
                                         ),
                                         child: child,
                                       );
                                     },
-                                    pageBuilder: (context, animation, secondaryAnimation) => AppLayout(),
+                                    pageBuilder: (context, animation, secondaryAnimation) => const AppLayout(),
                                   ),
+                                      (route) => false, // يمسح كل الراوتس السابقة
                                 );
                               }
                             },

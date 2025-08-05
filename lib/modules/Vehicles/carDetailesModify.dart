@@ -69,7 +69,6 @@ class _CarDetailesModifyScreenState extends State<CarDetailesModifyScreen> {
       listener: (context, state) {},
       builder: (context, state) {
         return Scaffold(
-          key: scaffoldKey,
           body: SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -415,7 +414,6 @@ class _CarDetailesModifyScreenState extends State<CarDetailesModifyScreen> {
                           ),
                         ),
                         SizedBox(height: 20),
-
                       ],
                     ),
                   ),

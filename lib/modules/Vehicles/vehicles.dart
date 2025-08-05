@@ -28,7 +28,6 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       listener: (context, state) {},
       builder: (context, state) {
         return Scaffold(
-          key: scaffoldKey,
           body: SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -104,7 +103,8 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                         onTap: () {
                           Navigator.of(context, rootNavigator: true).push(
                             MaterialPageRoute(
-                              builder: (context) => AddCarScreen()
+                              builder:
+                                  (context) => AddCarScreen(),
                             ),
                           );
                         },

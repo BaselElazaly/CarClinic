@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../modules/Center/centerOrders.dart';
+import '../../modules/Center/center.dart';
 import '../../modules/Home/home.dart';
 import '../../modules/Order/order.dart';
 import '../../modules/Services/servicesScreen.dart';
@@ -14,7 +16,11 @@ class AppCubit extends Cubit<AppStates> {
 
   static AppCubit get(context) => BlocProvider.of(context);
 
+   bool isCenterRegistered = false;
+  final List<String> centerPopTexts = ['طلب تسجيل مركز','مركزي'];
+
   int currentIndex = 0;
+  int currentCenterIndex = 1;
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
   final List<Widget> screens = [
@@ -22,6 +28,10 @@ class AppCubit extends Cubit<AppStates> {
     ServicesScreen(),
     OrderScreen(),
     VehiclesScreen(),
+  ];
+  final List<Widget> centerScreens = [
+    CenterScreen(),
+    CenterOrders(),
   ];
 
   // أيقونات غير مفعلة (unselected)
@@ -45,6 +55,22 @@ class AppCubit extends Cubit<AppStates> {
     'الخدمات',
     'طلباتي',
     'مركباتي'
+  ];
+
+  final List<String> unselectedCenterIcons = [
+    'assets/icons/home.svg',
+    'assets/icons/orders.svg',
+  ];
+
+  // أيقونات مفعلة (selected)
+  final List<String> selectedCenterIcons = [
+    'assets/icons/home_active.svg',
+    'assets/icons/orders_active.svg',
+  ];
+
+  final List<String> centerLabels = [
+    'المركز',
+    'طلبات المركز',
   ];
 
   void changeNavBarIndex(int index) {
@@ -72,6 +98,32 @@ class AppCubit extends Cubit<AppStates> {
       );
     });
   }
+
+  void changeNavBarCenterIndex(int index) {
+      currentCenterIndex = index;
+      navigatorKey.currentState?.pushReplacement(
+        MaterialPageRoute(builder: (_) => centerScreens[index]),
+      );
+      emit(AppBottomNavState());
+    }
+
+    List<BottomNavigationBarItem> get centerBottomItems {
+      return List.generate(selectedCenterIcons.length, (index) {
+        final bool isSelected = currentCenterIndex == index;
+
+        return BottomNavigationBarItem(
+          icon: Container(
+            padding: const EdgeInsets.only(top: 8),
+            child: SvgPicture.asset(
+              isSelected ? selectedCenterIcons[index] : unselectedCenterIcons[index],
+              width: 28,
+              height: 28,
+            ),
+          ),
+          label: centerLabels[index],
+        );
+      });
+    }
 
   bool isBottomSheetShown = false;
   void changeBottomSheetState({required bool isShow}) {
