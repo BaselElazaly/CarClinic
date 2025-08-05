@@ -1,4 +1,6 @@
 import 'package:buildcondition/buildcondition.dart';
+import 'package:cars_project/layout/CenterAppLayout.dart';
+import 'package:cars_project/modules/Center/centerOrderDetailes.dart';
 import 'package:cars_project/modules/Home/Center_detailes.dart';
 import 'package:cars_project/modules/Services/servicesScreen.dart';
 import 'package:cars_project/modules/Vehicles/carDetailes.dart';
@@ -10,6 +12,7 @@ import 'dart:ui';
 
 import 'package:flutter_svg/svg.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:time_picker_spinner/time_picker_spinner.dart';
 
 import '../../models/services_data.dart';
 import '../../modules/Home/Booking.dart';
@@ -107,6 +110,8 @@ Widget defaultFormField({
   bool isPasswordField = false,
   bool isContactField = false,
   bool readOnly = false,
+  bool isHeadText = true,
+  TextDirection textDirection = TextDirection.ltr,
   TextAlign textAlign = TextAlign.right,
   String fontFamily = 'Cairo',
   FocusNode? focusNode,
@@ -116,11 +121,16 @@ Widget defaultFormField({
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Directionality(
-        textDirection: TextDirection.rtl,
-        child: Row(children: [Text(headText, style: StyleManager.primeStyle)]),
-      ),
-      SizedBox(height: 5),
+      if(isHeadText)
+        Column(
+          children: [
+            Directionality(
+              textDirection: TextDirection.rtl,
+              child: Row(children: [Text(headText, style: StyleManager.primeStyle)]),
+            ),
+            SizedBox(height: 5),
+          ],
+        ),
       Theme(
         data: Theme.of(context).copyWith(
           textSelectionTheme: TextSelectionThemeData(
@@ -165,7 +175,7 @@ Widget defaultFormField({
                         onChanged?.call(value);
                       },
                       onTap: onTap,
-                      textDirection: TextDirection.ltr,
+                      textDirection: textDirection,
                       textAlign: textAlign,
                       cursorColor: ColorManager.primeColor,
                       style: StyleManager.primeStyle.copyWith(
@@ -649,8 +659,6 @@ Widget expansionMultiSelectDropdown({
     },
   );
 }
-
-
 
 Widget serviceCenterCard({
   required String name,
@@ -1976,152 +1984,189 @@ Widget centerOrder({
   required BuildContext context,
   required String name,
   required String address,
-  required String service,
+  required List<String> services,
   required String date,
+  required String time,
   required String status,
   required String imgPath,
-}) => Container(
-  decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(8),
-      boxShadow: [BoxShadow(
-          color: Colors.black12,
-          blurRadius: 4,
-          offset: Offset(0, 0)
-      )],
-      color: Colors.white
-  ),
-  width: double.infinity,
-  child: Column(
-    children: [
-      Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name,
-                    style: StyleManager.primeStyle.copyWith(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700
-                    ),
+  required String brand,
+  required String carYear,
+  required String model,
+  required String phoneNumber,
+  required String detailes,
+  int? servicesNumber,
+}) {
+  final int serviceCount = servicesNumber ?? services.length;
+  return InkWell(
+    onTap: (){
+      final int servicesNumber = services.length;
+      if(status == 'قيد الانتظار') {
+        Navigator.of(context, rootNavigator: true).push(
+          MaterialPageRoute(
+              builder:
+                  (context) => CenterOrderDetailes(
+                name: name,
+                address: address,
+                servicesNumber: serviceCount,
+                services: services,
+                brand: brand,
+                carYear: carYear,
+                model: model,
+                date: date,
+                time: time,
+                detailes: detailes,
+                phoneNumber: phoneNumber,
+              )
+          ),
+        );
+      }
+    },
+    child: Container(
+      decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          boxShadow: [BoxShadow(
+              color: Colors.black12,
+              blurRadius: 4,
+              offset: Offset(0, 0)
+          )],
+          color: Colors.white
+      ),
+      width: double.infinity,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        style: StyleManager.primeStyle.copyWith(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700
+                        ),
+                      ),
+                      Text(
+                          address,
+                          style: StyleManager.primeStyle
+                      ),
+                    ],
                   ),
-                  Text(
-                      address,
-                      style: StyleManager.primeStyle
-                  ),
-                ],
-              ),
-            ),
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-              decoration: BoxDecoration(
-                  color: getStatusBgColor(status),
-                  borderRadius: BorderRadius.circular(4),
-                  border: Border.all(
-                    width: 0.5,
-                    color: getStatusBoarderColor(status)
-                  )
-              ),
-              child: Text(
-                  status,
-                style: StyleManager.primeStyle.copyWith(
-                  fontSize: 12,
-                  color: getStatusBoarderColor(status)
                 ),
-              ),
-            ),
-          ],
-        ),
-      ),
-      Divider(
-        height: 1,
-        color: Color(0xFFE3E3E3),
-      ),
-      Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    service,
-                    style: StyleManager.primeStyle.copyWith(
-                        color: Color(0xFF475569)
-                    ),
-                  ),
-                  SizedBox(height: 10,),
-                  Text(
-                      'التاريخ :   $date',
-                      style: StyleManager.primeStyle.copyWith(
-                          fontSize: 12,
-                          color: Color(0xFF475569)
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                  decoration: BoxDecoration(
+                      color: getStatusBgColor(status),
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(
+                          width: 0.5,
+                          color: getStatusBoarderColor(status)
                       )
                   ),
-                ],
-              ),
-            ),
-            Container(
-              width: 70,
-              height: 70,
-              decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                  boxShadow: [BoxShadow(
-                      blurRadius: 4,
-                      offset: Offset(0, 0),
-                      color: Colors.black12
-                  )]
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.asset(
-                  imgPath,
-
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-      if(status == 'مقبول')
-        Column(
-          children: [
-            InkWell(
-              onTap: (){
-                showDetailesDialog(context);
-              },
-              child: Container(
-                padding: const EdgeInsets.only(bottom: 0.1),
-                decoration: const BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(
-                      color: Color(0xFF475569),
-                      width: 1,
+                  child: Text(
+                    status,
+                    style: StyleManager.primeStyle.copyWith(
+                        fontSize: 12,
+                        color: getStatusBoarderColor(status)
                     ),
                   ),
                 ),
-                child: Text(
-                  'إضافة ملاحظات ',
-                  style: TextStyle(
-                    height: 1.05,
-                    fontSize: 12,
-                    color: Color(0xFF475569),
-                    fontWeight: FontWeight.w500,
+              ],
+            ),
+          ),
+          Divider(
+            height: 1,
+            color: Color(0xFFE3E3E3),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        services.length == 1
+                            ? services[0]
+                            : services.join(' - '),
+                        style: StyleManager.primeStyle.copyWith(
+                            color: Color(0xFF475569)
+                        ),
+                      ),
+                      SizedBox(height: 10,),
+                      Text(
+                          'التاريخ :   $date',
+                          style: StyleManager.primeStyle.copyWith(
+                              fontSize: 12,
+                              color: Color(0xFF475569)
+                          )
+                      ),
+                    ],
                   ),
                 ),
-              ),
+                Container(
+                  width: 70,
+                  height: 70,
+                  decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      boxShadow: [BoxShadow(
+                          blurRadius: 4,
+                          offset: Offset(0, 0),
+                          color: Colors.black12
+                      )]
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.asset(
+                      imgPath,
+
+                    ),
+                  ),
+                ),
+              ],
             ),
-            SizedBox(height: 10,)
-          ],
-        ),
-    ],
-  ),
-);
+          ),
+          if(status == 'مقبول')
+            Column(
+              children: [
+                InkWell(
+                  onTap: (){
+                    showDetailesDialog(context);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.only(bottom: 0.1),
+                    decoration: const BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(
+                          color: Color(0xFF475569),
+                          width: 1,
+                        ),
+                      ),
+                    ),
+                    child: Text(
+                      'إضافة ملاحظات ',
+                      style: TextStyle(
+                        height: 1.05,
+                        fontSize: 12,
+                        color: Color(0xFF475569),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 10,)
+              ],
+            ),
+        ],
+      ),
+    ),
+  );
+}
 
 Widget centerOrderBuilder () => BuildCondition(
   condition: true,
@@ -2143,8 +2188,14 @@ Widget centerOrderBuilder () => BuildCondition(
         imgPath: 'assets/images/Kia.png',
         name: 'Jenny Wilson',
         address: 'مصر الجديدة - القاهرة',
-        service: 'التزييت - الإطارات والعجلات',
+        services: ['التزييت','الإطارات والعجلات'],
         date: '20  ديسمبر  2024',
+        time: '00 : 3 - 00 : 4 مساءً',
+        brand: 'SKODA',
+        model: 'Kodiaq',
+        carYear: '2020',
+        phoneNumber: '01023456789 - 01123456789',
+        detailes: 'السيارة تعاني من مشكلة تسريب زيت واضح، حيث لوحظ وجود بقع زيت تحت السيارة بعد الوقوف لفترة، مع انخفاض مستوى الزيت بشكل ملحوظ. يرجى التحقق من مصدر التسريب وإجراء الصيانة اللازمة.'
       );
     },
     separatorBuilder: (context, index) => SizedBox(height: 20),
@@ -2438,3 +2489,336 @@ void showDeletingDialog(BuildContext context) {
     },
   );
 }
+
+void showApologyDialog(BuildContext context) {
+  showDialog(
+    context: context,
+    builder: (_) {
+      return AlertDialog(
+        backgroundColor: ColorManager.primeColor,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        content: StatefulBuilder(
+          builder: (context, setState) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                SizedBox(height: 10),
+                Text(
+                  'هل أنت متأكد من الإعتذار عن الخدمة ؟',
+                  textAlign: TextAlign.center,
+                  style: StyleManager.primeStyle.copyWith(
+                    color: Colors.white,
+                    fontSize: 15,
+                  ),
+                ),
+                SizedBox(height: 10),
+                loginButton(
+                  onTap: () {
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(builder: (context) => CenterAppLayout()),
+                          (route) => false,
+                    );
+                  },
+                  bgColor: Colors.white,
+                  radiusColor: Colors.white,
+                  textButton: 'تأكيد',
+                  textColor: ColorManager.primeColor,
+                ),
+                SizedBox(height: 5),
+                loginButton(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  bgColor: ColorManager.primeColor,
+                  radiusColor: ColorManager.primeColor,
+                  textButton: 'إلغاء',
+                  textColor: Colors.white,
+                ),
+              ],
+            );
+          },
+        ),
+      );
+    },
+  );
+}
+
+void showDateTimeDialog(BuildContext context) {
+  int selectedDay = DateTime.now().day;
+  int selectedYear = DateTime.now().year;
+  TimeOfDay selectedTime = TimeOfDay.now();
+  final now = TimeOfDay.fromDateTime(DateTime.now());
+
+  int selectedHour = now.hourOfPeriod == 0 ? 12 : now.hourOfPeriod;
+  int selectedMinute = now.minute;
+  bool isAm = now.period == DayPeriod.am;
+
+  final hourController = FixedExtentScrollController(initialItem: selectedHour - 1); // من 1 إلى 12
+  final minuteController = FixedExtentScrollController(initialItem: selectedMinute); // من 0 إلى 59
+  final periodController = FixedExtentScrollController(initialItem: isAm ? 0 : 1); // 0 = صباحًا, 1 = مساءً
+
+
+  // قائمة الشهور بالعربي
+  List<String> arabicMonths = [
+    'يناير',
+    'فبراير',
+    'مارس',
+    'أبريل',
+    'مايو',
+    'يونيو',
+    'يوليو',
+    'أغسطس',
+    'سبتمبر',
+    'أكتوبر',
+    'نوفمبر',
+    'ديسمبر',
+  ];
+
+  // اسم الشهر الحالي
+  String selectedMonthName = arabicMonths[DateTime.now().month - 1];
+
+  showDialog(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        backgroundColor: ColorManager.primeColor,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        content: StatefulBuilder(
+          builder: (context, setState) {
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: 400),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'طلب تأجيل',
+                      style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
+                    ),
+                    SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _buildDropdown<int>(
+                          label: 'يوم',
+                          value: selectedDay,
+                          items: List.generate(31, (index) => index + 1),
+                          onChanged: (val) => setState(() => selectedDay = val!),
+                        ),
+                        SizedBox(width: 5,),
+                        _buildDropdown<String>(
+                          label: 'شهر',
+                          value: selectedMonthName,
+                          items: arabicMonths,
+                          onChanged: (val) => setState(() => selectedMonthName = val!),
+                        ),
+                        SizedBox(width: 5,),
+                        _buildDropdown<int>(
+                          label: 'سنة',
+                          value: selectedYear,
+                          items: List.generate(5, (index) => DateTime.now().year + index),
+                          onChanged: (val) => setState(() => selectedYear = val!),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 24),
+                    Stack(
+                      children: [
+                        Positioned(
+                          top: 30,
+                          left: 0,
+                          right: 0,
+                          child: Divider(color: Colors.white.withOpacity(0.5), thickness: 1),
+                        ),
+                        Positioned(
+                          bottom: 30,
+                          left: 0,
+                          right: 0,
+                          child: Divider(color: Colors.white.withOpacity(0.5), thickness: 1),
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            _buildNumberPicker(
+                              value: selectedMinute,
+                              min: 0,
+                              max: 59,
+                              controller: minuteController,
+                              onChanged: (val) => setState(() => selectedMinute = val),
+                            ),
+                            SizedBox(width: 10),
+                            _buildNumberPicker(
+                              value: selectedHour,
+                              min: 1,
+                              max: 12,
+                              controller: hourController,
+                              onChanged: (val) => setState(() => selectedHour = val),
+                            ),
+                            SizedBox(width: 10),
+                            _buildTextPicker(
+                              items: ['صباحاً', 'مساءً'],
+                              selectedIndex: isAm ? 0 : 1,
+                              controller: periodController,
+                              onChanged: (val) => setState(() => isAm = val == 0),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+
+
+                    SizedBox(height: 24),
+                    SizedBox(
+                      height: 40,
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          String formattedDate = 'التاريخ: $selectedDay $selectedMonthName $selectedYear';
+
+                          // تكوين الوقت
+                          String period = isAm ? 'صباحاً' : 'مساءً';
+                          String hour12 = selectedHour.toString().padLeft(2, '0');
+                          String minute = selectedMinute.toString().padLeft(2, '0');
+                          String formattedTime = 'الوقت: $hour12:$minute $period';
+
+                          print(formattedDate);
+                          print(formattedTime);
+                          Navigator.pop(context);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: Color(0xFF475569),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        child: Text('تأكيد'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      );
+    },
+  );
+}
+
+// عنصر القائمة المنسدلة (اليوم / الشهر / السنة)
+Widget _buildDropdown<T>({
+  required String label,
+  required T value,
+  required List<T> items,
+  required ValueChanged<T?> onChanged,
+}) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(label, style: TextStyle(color: Colors.white, fontSize: 12)),
+      SizedBox(height: 4),
+      Container(
+        padding: EdgeInsets.symmetric(horizontal: 6),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: DropdownButton<T>(
+          value: value,
+          menuMaxHeight: 300,
+          dropdownColor: Colors.white,
+          items: items
+              .map((e) => DropdownMenuItem<T>(
+            value: e,
+            child: Text(e.toString(), style: TextStyle(color: Color(0xFF475569),fontSize: 12)),
+          ))
+              .toList(),
+          onChanged: onChanged,
+          underline: SizedBox(),
+          isDense: true,
+        ),
+      ),
+    ],
+  );
+}
+
+
+/// عنصر تغيير الوقت بالسحب
+Widget _buildNumberPicker({
+  required int value,
+  required int min,
+  required int max,
+  required ValueChanged<int> onChanged,
+  required FixedExtentScrollController controller,
+}) {
+  return SizedBox(
+    height: 120,
+    width: 60,
+    child: ListWheelScrollView.useDelegate(
+      controller: controller,
+      itemExtent: 40,
+      diameterRatio: 1.5,
+      onSelectedItemChanged: (index) => onChanged(index + min),
+      physics: FixedExtentScrollPhysics(),
+      childDelegate: ListWheelChildBuilderDelegate(
+        childCount: max - min + 1,
+        builder: (context, index) {
+          final val = index + min;
+          final isSelected = val == value;
+          return Center(
+            child: Text(
+              val.toString().padLeft(2, '0'),
+              style: TextStyle(
+                fontSize: isSelected ? 20 : 16,
+                fontFamily: 'Cairo',
+                fontWeight: FontWeight.w600,
+                color: isSelected ? Colors.white : Color(0xFF94A3B8),
+              ),
+            ),
+          );
+        },
+      ),
+    ),
+  );
+}
+
+
+Widget _buildTextPicker({
+  required List<String> items,
+  required int selectedIndex,
+  required ValueChanged<int> onChanged,
+  required FixedExtentScrollController controller,
+}) {
+  return SizedBox(
+    height: 120,
+    width: 80,
+    child: ListWheelScrollView.useDelegate(
+      controller: controller,
+      itemExtent: 40,
+      diameterRatio: 1.5,
+      onSelectedItemChanged: onChanged,
+      physics: FixedExtentScrollPhysics(),
+      childDelegate: ListWheelChildBuilderDelegate(
+        childCount: items.length,
+        builder: (context, index) {
+          final isSelected = index == selectedIndex;
+          return Center(
+            child: Text(
+              items[index],
+              style: TextStyle(
+                fontSize: isSelected ? 20 : 18,
+                fontFamily: 'GE',
+                color: isSelected ? Colors.white : Color(0xFF94A3B8),
+              ),
+            ),
+          );
+        },
+      ),
+    ),
+  );
+}
+
+
