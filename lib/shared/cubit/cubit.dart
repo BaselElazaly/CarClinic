@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../modules/Admin/Centers/centers.dart';
+import '../../modules/Admin/Settings/settings.dart';
+import '../../modules/Admin/Users/users.dart';
 import '../../modules/Center/centerOrders.dart';
 import '../../modules/Center/center.dart';
 import '../../modules/Home/home.dart';
@@ -17,10 +20,16 @@ class AppCubit extends Cubit<AppStates> {
   static AppCubit get(context) => BlocProvider.of(context);
 
    bool isCenterRegistered = false;
+   bool isNotificationOn = false;
+  void toggleNotificationScreen(bool value) {
+    isNotificationOn = value;
+    emit(ChangeNotificationScreenState()); // اعمل ستايت جديد
+  }
   final List<String> centerPopTexts = ['طلب تسجيل مركز','مركزي'];
 
   int currentIndex = 0;
   int currentCenterIndex = 1;
+  int currentAdminIndex = 2;
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
   final List<Widget> screens = [
@@ -32,6 +41,11 @@ class AppCubit extends Cubit<AppStates> {
   final List<Widget> centerScreens = [
     CenterScreen(),
     CenterOrders(),
+  ];
+  final List<Widget> adminScreens = [
+    CentersScreen(),
+    UsersScreen(),
+    Placeholder(),
   ];
 
   // أيقونات غير مفعلة (unselected)
@@ -62,7 +76,6 @@ class AppCubit extends Cubit<AppStates> {
     'assets/icons/orders.svg',
   ];
 
-  // أيقونات مفعلة (selected)
   final List<String> selectedCenterIcons = [
     'assets/icons/home_active.svg',
     'assets/icons/orders_active.svg',
@@ -71,6 +84,24 @@ class AppCubit extends Cubit<AppStates> {
   final List<String> centerLabels = [
     'المركز',
     'طلبات المركز',
+  ];
+
+  final List<String> unselectedAdminIcons = [
+      'assets/icons/unSelectedStores.svg',
+      'assets/icons/unSelectedUsers.svg',
+      'assets/icons/unSelectedSettings.svg',
+  ];
+
+  final List<String> selectedAdminIcons = [
+      'assets/icons/selectedStores.svg',
+      'assets/icons/selectedUsers.svg',
+      'assets/icons/selectedSettings.svg',
+  ];
+
+  final List<String> adminLabels = [
+      'المراكز',
+      'العملاء',
+      'إعدادات الموقع',
   ];
 
   void changeNavBarIndex(int index) {
@@ -124,6 +155,34 @@ class AppCubit extends Cubit<AppStates> {
         );
       });
     }
+
+
+  void changeNavBarAdminIndex(int index) {
+    currentAdminIndex = index;
+    navigatorKey.currentState?.pushReplacement(
+      MaterialPageRoute(builder: (_) => adminScreens[index]),
+    );
+    emit(AppBottomNavState());
+  }
+
+  List<BottomNavigationBarItem> get adminBottomItems {
+    return List.generate(selectedAdminIcons.length, (index) {
+      final bool isSelected = currentAdminIndex == index;
+
+      return BottomNavigationBarItem(
+        icon: Container(
+          padding: const EdgeInsets.only(top: 8),
+          child: SvgPicture.asset(
+            isSelected ? selectedAdminIcons[index] : unselectedAdminIcons[index],
+            width: 28,
+            height: 28,
+          ),
+        ),
+        label: adminLabels[index],
+      );
+    });
+  }
+
 
   bool isBottomSheetShown = false;
   void changeBottomSheetState({required bool isShow}) {

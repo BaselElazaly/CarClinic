@@ -55,7 +55,7 @@ class _CenterScreenState extends State<CenterScreen> {
                     Expanded(child: Container()),
                     InkWell(
                       onTap: () {
-                        cubit.changeNavBarCenterIndex(1); // غير التاب جوه CenterNavLayout
+                        cubit.changeNavBarCenterIndex(1);
                         Navigator.pushAndRemoveUntil(
                           context,
                           MaterialPageRoute(builder: (context) => CenterAppLayout()),

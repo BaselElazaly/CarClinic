@@ -1,3 +1,4 @@
+import 'package:cars_project/layout/AdminAppLayout.dart';
 import 'package:cars_project/modules/Login/ForgotPassword.dart';
 import 'package:cars_project/modules/Login/Register.dart';
 import 'package:cars_project/modules/onBoardina/boardina_screen.dart';
@@ -236,6 +237,33 @@ class _LoginScreenState extends State<LoginScreen> {
                             bgColor: ColorManager.primeColor,
                             radiusColor: Colors.transparent,
                             textButton: 'تسجيل الدخول',
+                            textColor: Colors.white,
+                          ),
+                          SizedBox(height: 20),
+                          loginButton(
+                            onTap: () {
+                                Navigator.pushAndRemoveUntil(
+                                  context,
+                                  PageRouteBuilder(
+                                    transitionDuration: Duration(milliseconds: 300),
+                                    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                                      return FadeTransition(
+                                        opacity: CurvedAnimation(
+                                          parent: animation,
+                                          curve: Curves.easeOut,
+                                        ),
+                                        child: child,
+                                      );
+                                    },
+                                    pageBuilder: (context, animation, secondaryAnimation) => const AdminAppLayout(),
+                                  ),
+                                      (route) => false, // يمسح كل الراوتس السابقة
+                                );
+                              },
+
+                            bgColor: Colors.red,
+                            radiusColor: Colors.transparent,
+                            textButton: 'تسجيل الدخول كأدمن',
                             textColor: Colors.white,
                           ),
                           SizedBox(height: 10),

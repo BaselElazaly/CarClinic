@@ -346,7 +346,11 @@ class _CenterOrderDetailesState extends State<CenterOrderDetailes> {
                             ),
                             child: loginButton(
                               onTap: (){
-                                showApologyDialog(context);
+                                showSimpleDialog(
+                                    context,
+                                    'هل أنت متأكد من الإعتذار عن الخدمة ؟',
+                                    (){Navigator.pop(context);}
+                                );
                               },
                               bgColor: Colors.white,
                               radiusColor: Colors.transparent,

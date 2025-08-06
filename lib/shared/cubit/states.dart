@@ -10,4 +10,6 @@ class ChangeFilterState extends AppStates{}
 
 class ChangeOrderTabState extends AppStates {}
 
+class ChangeNotificationScreenState extends AppStates {}
+
 

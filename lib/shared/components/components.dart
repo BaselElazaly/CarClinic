@@ -1916,7 +1916,11 @@ Widget vehicleCard({
               Expanded(
                 child: InkWell(
                   onTap: () {
-                    showDeletingDialog(context);
+                    showSimpleDialog(
+                      context,
+                      'هل أنت متأكد من حذف السيارة ؟',
+                        (){Navigator.pop(context);},
+                    );
                   },
                   child: Container(
                     width: double.infinity,
@@ -2340,6 +2344,188 @@ Widget maintenanceHistory ({
   ),
 );
 
+Widget addRequestCard({
+  required String name,
+  required String address,
+  required List<List<String>> carModels,
+  required BuildContext context,
+}) => Padding(
+  padding: const EdgeInsets.symmetric(horizontal: 12),
+  child: Container(
+    padding: EdgeInsets.symmetric(vertical: 12),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      boxShadow: [
+        BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 0)),
+      ],
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 21),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        name,
+                        style: StyleManager.primeStyle.copyWith(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        address,
+                        style: StyleManager.primeStyle.copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        SizedBox(height: 10),
+        Container(height: 1, width: double.infinity, color: Color(0xFFE3E3E3)),
+        SizedBox(height: 10),
+        ListView.separated(
+          shrinkWrap: true,
+          clipBehavior: Clip.none,
+          scrollDirection: Axis.vertical,
+          physics: BouncingScrollPhysics(),
+          padding: EdgeInsets.symmetric(horizontal: 12),
+          itemCount: carModels.length,
+          itemBuilder: (context, index) {
+            final model = carModels[index];
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(model[0], style: StyleManager.primeStyle),
+                  Text('/', style: StyleManager.primeStyle),
+                  Text(model[1], style: StyleManager.primeStyle),
+                  Text('/', style: StyleManager.primeStyle),
+                  Text(model[2], style: StyleManager.primeStyle),
+                ],
+              ),
+            );
+          },
+          separatorBuilder: (context, index) => SizedBox(height: 5),
+        ),
+        SizedBox(height: 10),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 21),
+          child: Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  onTap: (){},
+                  child: Container(
+                    alignment: Alignment.center,
+                    padding: EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                      color: ColorManager.primeColor,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      'قبول',
+                      style: StyleManager.primeStyle.copyWith(
+                        fontSize: 12,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(width: 10,),
+              Expanded(
+                child: InkWell(
+                  onTap: ()=> showSimpleDialog(
+                      context,
+                      'هل أنت متأكد من رفض الطلب ؟',
+                      (){Navigator.pop(context);}
+                    ),
+                  child: Container(
+                    alignment: Alignment.center,
+                    padding: EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      boxShadow: [
+                        BoxShadow(
+                          blurRadius: 4,
+                          offset: Offset(0, 0),
+                          color: Colors.black12
+                        )
+                      ]
+                    ),
+                    child: Text(
+                      'رفض',
+                      style: StyleManager.primeStyle.copyWith(
+                        fontSize: 12,
+                        color: Color(0xFF475569),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  ),
+);
+
+Widget addRequestCardBuilder() => BuildCondition(
+  condition: true,
+  fallback:
+      (context) => Center(
+    child: CircularProgressIndicator(color: ColorManager.primeColor),
+  ),
+  builder:
+      (context) => ListView.separated(
+    clipBehavior: Clip.none,
+    shrinkWrap: true,
+    scrollDirection: Axis.vertical,
+    physics: BouncingScrollPhysics(),
+    padding: EdgeInsets.symmetric(horizontal: 8),
+    itemBuilder: (context, index) {
+      List<List<List<String>>> allModels = [
+        [
+          ['Suzuki','Baleno','2020'],
+          ['Toyota','Yaris','2019'],
+        ],
+        [
+          ['Nissan','Sunny','2021'],
+          ['Hyundai','Elantra','2018'],
+        ],
+      ];
+
+      return addRequestCard(
+        context: context,
+        name: 'الميكانيكي',
+        address: 'مدينة نصر - القاهرة',
+        carModels: allModels[index],
+      );
+    },
+    separatorBuilder: (context, index) => SizedBox(height: 20),
+    itemCount: 2,
+  ),
+);
+
+
 Color getStatusBoarderColor(String status) {
   if (status == 'مقبول' || status == 'تم الإنهاء') {
     return Color(0xFF11AD34);
@@ -2577,7 +2763,7 @@ void showDetailesDialog(BuildContext context) {
   );
 }
 
-void showDeletingDialog(BuildContext context) {
+void showSimpleDialog(BuildContext context, String headText, Function()? onTap) {
   showDialog(
     context: context,
     builder: (_) {
@@ -2592,7 +2778,7 @@ void showDeletingDialog(BuildContext context) {
               children: [
                 SizedBox(height: 10),
                 Text(
-                  'هل أنت متأكد من حذف السيارة ؟',
+                  headText,
                   style: StyleManager.primeStyle.copyWith(
                     color: Colors.white,
                     fontSize: 15,
@@ -2600,64 +2786,7 @@ void showDeletingDialog(BuildContext context) {
                 ),
                 SizedBox(height: 10),
                 loginButton(
-                  onTap: () {
-                    Navigator.pop(context);
-                  },
-                  bgColor: Colors.white,
-                  radiusColor: Colors.white,
-                  textButton: 'تأكيد',
-                  textColor: ColorManager.primeColor,
-                ),
-                SizedBox(height: 5),
-                loginButton(
-                  onTap: () {
-                    Navigator.pop(context);
-                  },
-                  bgColor: ColorManager.primeColor,
-                  radiusColor: ColorManager.primeColor,
-                  textButton: 'إلغاء',
-                  textColor: Colors.white,
-                ),
-              ],
-            );
-          },
-        ),
-      );
-    },
-  );
-}
-
-void showApologyDialog(BuildContext context) {
-  showDialog(
-    context: context,
-    builder: (_) {
-      return AlertDialog(
-        backgroundColor: ColorManager.primeColor,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        content: StatefulBuilder(
-          builder: (context, setState) {
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                SizedBox(height: 10),
-                Text(
-                  'هل أنت متأكد من الإعتذار عن الخدمة ؟',
-                  textAlign: TextAlign.center,
-                  style: StyleManager.primeStyle.copyWith(
-                    color: Colors.white,
-                    fontSize: 15,
-                  ),
-                ),
-                SizedBox(height: 10),
-                loginButton(
-                  onTap: () {
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(builder: (context) => CenterAppLayout()),
-                          (route) => false,
-                    );
-                  },
+                  onTap: onTap,
                   bgColor: Colors.white,
                   radiusColor: Colors.white,
                   textButton: 'تأكيد',
