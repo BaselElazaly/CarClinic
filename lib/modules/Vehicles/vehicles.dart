@@ -50,29 +50,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                         InkWell(
                           onTap: () {
                             cubit.changeNavBarIndex(0);
-                            Navigator.push(
-                              context,
-                              PageRouteBuilder(
-                                transitionDuration: Duration(milliseconds: 300),
-                                transitionsBuilder: (
-                                  context,
-                                  animation,
-                                  secondaryAnimation,
-                                  child,
-                                ) {
-                                  return FadeTransition(
-                                    opacity: CurvedAnimation(
-                                      parent: animation,
-                                      curve: Curves.easeOut,
-                                    ),
-                                    child: child,
-                                  );
-                                },
-                                pageBuilder:
-                                    (context, animation, secondaryAnimation) =>
-                                        HomeScreen(),
-                              ),
-                            );
+                            Navigator.of(context).popUntil((route) => route.isFirst);
                           },
                           child: Stack(
                             alignment: Alignment.center,

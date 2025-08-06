@@ -940,12 +940,12 @@ Widget serviceCardBuilder(BuildContext context) => GridView.builder(
       iconPath: service['iconPath']!,
       title: service['title']!,
       onTap: () {
-        AppCubit.get(context).changeNavBarIndex(1);
-        AppCubit.get(context).navigatorKey.currentState?.push(
+        Navigator.of(context, rootNavigator: true).push(
           MaterialPageRoute(
             builder:
-                (context) =>
-                    ServiceDetailScreen(serviceName: service['title']!),
+                (context) => ServiceDetailScreen(
+              serviceName: servicesListData[index],
+            ),
           ),
         );
       },
@@ -954,39 +954,42 @@ Widget serviceCardBuilder(BuildContext context) => GridView.builder(
 );
 
 Widget servicesList({required String serviceName, Function()? onTap}) =>
-    InkWell(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        height: 48,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(8),
-          boxShadow: [
-            BoxShadow(
-              color: Color(0xFF9A9A9A).withOpacity(0.25),
-              spreadRadius: 0,
-              blurRadius: 4,
-              offset: const Offset(0, 0),
-            ),
-          ],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.only(right: 20, left: 10),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  serviceName,
-                  style: StyleManager.primeStyle.copyWith(fontSize: 12),
-                ),
-              ),
-              Icon(
-                Icons.arrow_forward_ios,
-                size: 24,
-                color: ColorManager.primeColor,
+    Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          width: double.infinity,
+          height: 48,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            boxShadow: [
+              BoxShadow(
+                color: Color(0xFF9A9A9A).withOpacity(0.25),
+                spreadRadius: 0,
+                blurRadius: 4,
+                offset: const Offset(0, 0),
               ),
             ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.only(right: 20, left: 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    serviceName,
+                    style: StyleManager.primeStyle.copyWith(fontSize: 12),
+                  ),
+                ),
+                Icon(
+                  Icons.arrow_forward_ios,
+                  size: 24,
+                  color: ColorManager.primeColor,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -997,6 +1000,7 @@ Widget servicesListBuilder() => BuildCondition(
   builder:
       (context) => ListView.separated(
         clipBehavior: Clip.none,
+        padding: EdgeInsets.symmetric(horizontal: 10),
         shrinkWrap: true,
         scrollDirection: Axis.vertical,
         physics: BouncingScrollPhysics(),
@@ -1004,7 +1008,7 @@ Widget servicesListBuilder() => BuildCondition(
           return servicesList(
             serviceName: servicesListData[index],
             onTap: () {
-              AppCubit.get(context).navigatorKey.currentState?.push(
+              Navigator.of(context, rootNavigator: true).push(
                 MaterialPageRoute(
                   builder:
                       (context) => ServiceDetailScreen(
@@ -2203,6 +2207,139 @@ Widget centerOrderBuilder () => BuildCondition(
   ),
 );
 
+Widget maintenanceHistory ({
+  required String name,
+  required String address,
+  required String service,
+  required String carModel,
+  required String date,
+  required String time,
+  required String notes,
+}) => Container(
+  width: double.infinity,
+  decoration: BoxDecoration(
+    borderRadius: BorderRadius.circular(8),
+    boxShadow: [
+      BoxShadow(
+          offset: Offset(0, 0),
+          blurRadius: 4,
+          color: Colors.black12
+      )
+    ],
+    color: Colors.white,
+  ),
+  child: Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      SizedBox(height: 15,),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Text(
+          name,
+          style: StyleManager.primeStyle.copyWith(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Text(
+          address,
+          style: StyleManager.primeStyle.copyWith(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+      SizedBox(height: 10,),
+      Container(
+        width: double.infinity,
+        height: 1,
+        color: Color(0xFFE3E3E3),
+      ),
+      SizedBox(height: 10,),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Text(
+          service,
+          style: StyleManager.primeStyle.copyWith(
+            color: Color(0xFF475569),
+          ),
+        ),
+      ),
+      SizedBox(height: 5,),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Text(
+          carModel,
+          style: StyleManager.primeStyle.copyWith(
+            color: Color(0xFF475569),
+          ),
+        ),
+      ),
+      SizedBox(height: 5),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Text(
+          'التاريخ :  $date',
+          style: StyleManager.primeStyle.copyWith(
+            fontSize: 12,
+            color: Color(0xFF475569),
+          ),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Text(
+          'الوقت :  $time',
+          style: StyleManager.primeStyle.copyWith(
+            fontSize: 12,
+            color: Color(0xFF475569),
+          ),
+        ),
+      ),
+      SizedBox(height: 20,),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Text(
+          'ملاحظات',
+          style: StyleManager.primeStyle.copyWith(
+              color: Color(0xFF475569)
+          ),
+        ),
+      ),
+      SizedBox(height: 5,),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Container(
+          padding: EdgeInsets.all(16),
+          width: double.infinity,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            boxShadow: [
+              BoxShadow(
+                  offset: Offset(0, 0),
+                  blurRadius: 4,
+                  color: Colors.black12
+              )
+            ],
+            color: Colors.white,
+          ),
+          child: Text(
+            notes,
+            style: StyleManager.primeStyle.copyWith(
+              fontSize: 12,
+              height: 1.8,
+            ),
+          ),
+        ),
+      ),
+      SizedBox(height: 15,),
+    ],
+  ),
+);
+
 Color getStatusBoarderColor(String status) {
   if (status == 'مقبول' || status == 'تم الإنهاء') {
     return Color(0xFF11AD34);
@@ -2708,7 +2845,6 @@ void showDateTimeDialog(BuildContext context) {
   );
 }
 
-// عنصر القائمة المنسدلة (اليوم / الشهر / السنة)
 Widget _buildDropdown<T>({
   required String label,
   required T value,
@@ -2745,8 +2881,6 @@ Widget _buildDropdown<T>({
   );
 }
 
-
-/// عنصر تغيير الوقت بالسحب
 Widget _buildNumberPicker({
   required int value,
   required int min,
@@ -2785,7 +2919,6 @@ Widget _buildNumberPicker({
   );
 }
 
-
 Widget _buildTextPicker({
   required List<String> items,
   required int selectedIndex,
@@ -2820,5 +2953,7 @@ Widget _buildTextPicker({
     ),
   );
 }
+
+
 
 

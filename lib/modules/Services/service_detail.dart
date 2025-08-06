@@ -7,6 +7,7 @@ import 'package:cars_project/shared/styles/styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../layout/AppLayout.dart';
 import '../../shared/components/components.dart';
 import '../../shared/cubit/cubit.dart';
 
@@ -43,22 +44,12 @@ class ServiceDetailScreen extends StatelessWidget {
                       ),
                       InkWell(
                         onTap: (){
-                          cubit.changeNavBarIndex(1);
-                          Navigator.push(
+                          Navigator.pushAndRemoveUntil(
                             context,
-                            PageRouteBuilder(
-                              transitionDuration: Duration(milliseconds: 300),
-                              transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                                return FadeTransition(
-                                  opacity: CurvedAnimation(
-                                    parent: animation,
-                                    curve: Curves.easeOut,
-                                  ),
-                                  child: child,
-                                );
-                              },
-                              pageBuilder: (context, animation, secondaryAnimation) => ServicesScreen(),
+                            MaterialPageRoute(
+                              builder: (context) => AppLayout(),
                             ),
+                                (route) => false,
                           );
                         },
                         child: Stack(
