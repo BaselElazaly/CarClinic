@@ -12,4 +12,8 @@ class ChangeOrderTabState extends AppStates {}
 
 class ChangeNotificationScreenState extends AppStates {}
 
+class ChangeCenterNotificationScreenState extends AppStates {}
+
+class ChangeButtonStateScreenState extends AppStates {}
+
 

@@ -108,7 +108,7 @@ class _CenterOrdersState extends State<CenterOrders> with RouteAware{
                                       padding: const EdgeInsets.symmetric(vertical: 10),
                                       child: Column(
                                         children: [
-                                          _popupItem('الملف الشخصي', () {
+                                          _popupItem('Car Clinic', () {
                                             setState(() => isMenuOpen = false);
                                             Navigator.pushAndRemoveUntil(
                                               context,

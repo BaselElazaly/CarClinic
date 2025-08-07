@@ -18,14 +18,23 @@ class AppCubit extends Cubit<AppStates> {
   AppCubit() : super(AppInitialStates());
 
   static AppCubit get(context) => BlocProvider.of(context);
-
+   bool isButtonOff = true;
    bool isCenterRegistered = false;
    bool isNotificationOn = false;
+   bool isCenterNotificationOn = false;
+  void toggleButtonState() {
+    isButtonOff = !isButtonOff;
+    emit(ChangeButtonStateScreenState());
+  }
   void toggleNotificationScreen(bool value) {
     isNotificationOn = value;
     emit(ChangeNotificationScreenState()); // اعمل ستايت جديد
   }
-  final List<String> centerPopTexts = ['طلب تسجيل مركز','مركزي'];
+  void toggleCenterNotificationScreen(bool value) {
+    isCenterNotificationOn = value;
+    emit(ChangeCenterNotificationScreenState()); // اعمل ستايت جديد
+  }
+  final List<String> centerPopTexts = ['طلب تسجيل مركز','ادارة المركز'];
 
   int currentIndex = 0;
   int currentCenterIndex = 1;
@@ -43,7 +52,7 @@ class AppCubit extends Cubit<AppStates> {
     CenterOrders(),
   ];
   final List<Widget> adminScreens = [
-    CentersScreen(),
+    Placeholder(),
     UsersScreen(),
     Placeholder(),
   ];

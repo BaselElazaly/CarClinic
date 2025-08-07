@@ -15,6 +15,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:time_picker_spinner/time_picker_spinner.dart';
 
 import '../../models/services_data.dart';
+import '../../modules/Admin/Centers/centerAdminDetailes.dart';
 import '../../modules/Home/Booking.dart';
 import '../../modules/Services/service_detail.dart';
 import '../cubit/cubit.dart';
@@ -861,6 +862,229 @@ Widget serviceCenterBuilder() => BuildCondition(
         child: CircularProgressIndicator(color: ColorManager.primeColor),
       ),
 );
+
+Widget adminServiceCenterCard({
+  required String name,
+  required String address,
+  required double rating,
+  required int reviewCount,
+  required String serviceType,
+  required String imagePath,
+  Color backgroundColor = const Color(0xFFC2C9D4),
+  double borderRadius = 12,
+  Color shadowColor = Colors.black12,
+  required bool isSwitched,
+  required ValueChanged<bool> onSwitchChanged,
+  required BuildContext context,
+}) => InkWell(
+  onTap: () {
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute(
+        builder:
+            (context) => CenterAdminDetailes(
+          name: name,
+          imgPath: imagePath,
+          phoneNumber: '01023456789 - 01123456789',
+          governorate: 'القاهرة',
+          district: 'مدينة نصر',
+          address: 'شارع النزهة أمام الرقابة الإدارية',
+        ),
+      ),
+    );
+  },
+  borderRadius: BorderRadius.circular(borderRadius),
+  child: Material(
+    color: Colors.transparent,
+    child: Container(
+      height: MediaQuery.of(context).size.height * 0.18,
+      margin: EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(borderRadius),
+        boxShadow: [
+          BoxShadow(color: shadowColor, blurRadius: 8, offset: Offset(0, 2)),
+        ],
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Row(
+          children: [
+            // Right side - Image/Logo
+            Expanded(
+              flex: 2,
+              child: ClipRRect(
+                borderRadius: BorderRadius.only(
+                  topRight: Radius.circular(8),
+                  bottomRight: Radius.circular(8),
+                  topLeft: Radius.circular(0),
+                  bottomLeft: Radius.circular(0),
+                ),
+                child: Container(
+                  height: 120,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    image: DecorationImage(
+                      image: AssetImage(imagePath),
+                      fit: BoxFit.fill,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+            SizedBox(width: 16),
+
+            // Left side - Text content
+            Expanded(
+              flex: 3,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // Name
+                  Row(
+                    children: [
+                      Text(
+                        name,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: ColorManager.primeColor,
+                        ),
+                      ),
+                      Expanded(child: Container()),
+                      customSwitch(
+                        onSwitchChanged: onSwitchChanged,
+                        isSwitched: isSwitched,
+                      ),
+                    ],
+                  ),
+
+                  // Address
+                  Text(address, style: StyleManager.primeStyle),
+
+                  // Rating with stars
+                  Row(
+                    children: [
+                      ...List.generate(5, (index) {
+                        if (index < rating.floor()) {
+                          return Icon(
+                            Icons.star,
+                            color: Colors.orange,
+                            size: 16,
+                          );
+                        } else if (index < rating) {
+                          return Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Icon(Icons.star, color: Colors.white, size: 12),
+                              Icon(
+                                Icons.star_half,
+                                color: Colors.orange,
+                                size: 16,
+                              ),
+                            ],
+                          );
+                        } else {
+                          return Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Icon(Icons.star, color: Colors.white, size: 12),
+                              Icon(
+                                Icons.star_border,
+                                color: Colors.orange,
+                                size: 16,
+                              ),
+                            ],
+                          );
+                        }
+                      }),
+                      SizedBox(width: 5),
+                      Text(
+                        '$rating  ',
+                        style: StyleManager.primeStyle.copyWith(fontSize: 12),
+                      ),
+                      Text(
+                        '(+$reviewCount)',
+                        style: StyleManager.primeStyle.copyWith(fontSize: 12),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 8),
+
+                  // Service type button
+                  Padding(
+                    padding: const EdgeInsets.only(left: 35, bottom: 8),
+                    child: Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Color(0xFF64748B),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Center(
+                        child: Text(
+                          serviceType,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  ),
+);
+
+Widget customSwitch({
+  required bool isSwitched,
+  double width = 34,
+  double high = 22,
+  double widthBall = 12,
+  double highBall = 12,
+  required void Function(bool) onSwitchChanged,
+}) {
+  return GestureDetector(
+    onTap: () => onSwitchChanged(!isSwitched),
+    child: AnimatedContainer(
+      duration: Duration(milliseconds: 200),
+      width: width,
+      height: high,
+      padding: EdgeInsets.symmetric(horizontal: 4),
+      decoration: BoxDecoration(
+        color: isSwitched ? Color(0xFF11AD34) : Colors.transparent,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isSwitched ? Color(0xFF11AD34) : ColorManager.primeColor,
+          width: 1.5,
+        ),
+      ),
+      child: Align(
+        alignment: isSwitched ? Alignment.centerLeft : Alignment.centerRight,
+        child: AnimatedContainer(
+          duration: Duration(milliseconds: 200),
+          width: widthBall,
+          height: highBall,
+          decoration: BoxDecoration(
+            color: isSwitched ? Colors.white : Color(0xFF64748B),
+            shape: BoxShape.circle,
+          ),
+        ),
+      ),
+    ),
+  );
+}
 
 Widget serviceCard({
   required String iconPath,
@@ -2524,7 +2748,6 @@ Widget addRequestCardBuilder() => BuildCondition(
     itemCount: 2,
   ),
 );
-
 
 Color getStatusBoarderColor(String status) {
   if (status == 'مقبول' || status == 'تم الإنهاء') {

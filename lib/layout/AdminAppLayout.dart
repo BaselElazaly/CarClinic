@@ -4,8 +4,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart';
 
+import '../modules/Admin/Centers/addCenterRequest.dart';
+import '../modules/Admin/Centers/centers.dart';
 import '../modules/Admin/Settings/addRequest.dart';
 import '../modules/Admin/Settings/settings.dart';
+import '../modules/Center/center.dart';
 import '../shared/cubit/cubit.dart';
 import '../shared/cubit/states.dart';
 // import 'app_cubit.dart'; // Import your cubit file
@@ -32,9 +35,17 @@ class AdminAppLayout extends StatelessWidget {
               }
             },
             child: Scaffold(
-              body: cubit.currentAdminIndex == 2
-                  ? (cubit.isNotificationOn ? AddRequest() : SettingsScreen())
-                  : cubit.adminScreens[cubit.currentAdminIndex],
+              body: Builder(
+                builder: (context) {
+                  if (cubit.currentAdminIndex == 2) {
+                    return cubit.isNotificationOn ? AddRequest() : SettingsScreen();
+                  } else if (cubit.currentAdminIndex == 0) {
+                    return cubit.isCenterNotificationOn ? AddCenterRequest() : CentersScreen();
+                  } else {
+                    return cubit.adminScreens[cubit.currentAdminIndex];
+                  }
+                },
+              ),
               bottomNavigationBar: Container(
                 height: 80,
                 decoration: BoxDecoration(
@@ -65,6 +76,7 @@ class AdminAppLayout extends StatelessWidget {
                   type: BottomNavigationBarType.fixed,
                   onTap: (index) {
                     cubit.isNotificationOn = false;
+                    cubit.isCenterNotificationOn = false;
                     cubit.changeNavBarAdminIndex(index);
                   },
                 ),
