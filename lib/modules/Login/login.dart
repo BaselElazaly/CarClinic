@@ -3,12 +3,16 @@ import 'package:cars_project/modules/Login/ForgotPassword.dart';
 import 'package:cars_project/modules/Login/Register.dart';
 import 'package:cars_project/modules/onBoardina/boardina_screen.dart';
 import 'package:cars_project/shared/components/components.dart';
+import 'package:cars_project/shared/cubit/cubit.dart';
 import 'package:cars_project/shared/styles/colors.dart';
 import 'package:cars_project/shared/styles/styles.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 
 import '../../layout/AppLayout.dart';
+import '../../shared/cubit/states.dart';
+import '../../shared/network/local/cashHelper.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -42,7 +46,22 @@ class _LoginScreenState extends State<LoginScreen> {
         isWriting2 = passwordController.text.isNotEmpty;
       });
     });
+    bool rememberMe = CacheHelper.getBool(key: "rememberMe"); // هنا استخدم getBool بدل getData
+    if (rememberMe) {
+      setState(() {
+        isChecked = true;
+
+      });
+    }
    }
+
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -85,12 +104,19 @@ class _LoginScreenState extends State<LoginScreen> {
                             isPassword: false,
                             keyboardType: TextInputType.emailAddress,
                             hintText: 'ادخل بريدك الإلكتروني',
+                            onChanged: (value) {
+                              context.read<AppCubit>().clearEmailError();
+                            },
                             validator: (String? value) {
                               if (value == null || value.isEmpty) {
                                 return 'من فضلك ادخل البريد الإلكتروني';
                               }
                               if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
                                 return 'من فضلك ادخل ايميل صحيح';
+                              }
+                              final cubit = context.read<AppCubit>();
+                              if (cubit.emailErrorMessage != null) {
+                                return cubit.emailErrorMessage;
                               }
                               return null;
                             },
@@ -115,9 +141,16 @@ class _LoginScreenState extends State<LoginScreen> {
                                 });
                               },
                             ),
+                            onChanged:(value) {
+                              context.read<AppCubit>().clearPasswordError();
+                            },
                             validator: (String? value) {
                               if (value == null || value.isEmpty) {
                                 return 'من فضلك ادخل كلمة المرور';
+                              }
+                              final cubit = context.read<AppCubit>();
+                              if (cubit.passwordErrorMessage != null) {
+                                return cubit.passwordErrorMessage;
                               }
                               return null;
                             },
@@ -169,10 +202,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 ),
                                 GestureDetector(
-                                  onTap: () {
+                                  onTap: () async {
                                     setState(() {
                                       isChecked = !isChecked;
                                     });
+                                    await CacheHelper.saveBool(key: "rememberMe", value: isChecked);
                                   },
                                   child: Row(
                                     children: [
@@ -210,36 +244,54 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                           SizedBox(height: 20),
-                          loginButton(
-                            onTap: () {
-                              if (formkey.currentState?.validate() ?? false) {
-                                // ممكن تعيد تهيئة الكيوبت هنا لو حابب، حسب حالتك
+                        BlocConsumer<AppCubit, AppStates>(
+                          listener: (context, state) {
+                            if (state is LoginSuccess) {
+                              Navigator.pushAndRemoveUntil(
+                                context,
+                                PageRouteBuilder(
+                                  transitionDuration: const Duration(milliseconds: 300),
+                                  transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                                    return FadeTransition(
+                                      opacity: CurvedAnimation(
+                                        parent: animation,
+                                        curve: Curves.easeOut,
+                                      ),
+                                      child: child,
+                                    );
+                                  },
+                                  pageBuilder: (context, animation, secondaryAnimation) => const AppLayout(),
+                                ),
+                                    (route) => false,
+                              );
+                            } else if (state is LoginError) {
+                              formkey.currentState?.validate();
+                              print(context.read<AppCubit>().passwordErrorMessage);
+                              print(context.read<AppCubit>().emailErrorMessage);
+                            }
+                          },
+                          builder: (context, state) {
+                            return loginButton(
+                              onTap: () {
+                                if (formkey.currentState?.validate() ?? false) {
+                                  context.read<AppCubit>().userLogin(
+                                    email: emailController.text,
+                                    password: passwordController.text,
+                                    rememberMe: isChecked,
+                                  );
 
-                                Navigator.pushAndRemoveUntil(
-                                  context,
-                                  PageRouteBuilder(
-                                    transitionDuration: Duration(milliseconds: 300),
-                                    transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                                      return FadeTransition(
-                                        opacity: CurvedAnimation(
-                                          parent: animation,
-                                          curve: Curves.easeOut,
-                                        ),
-                                        child: child,
-                                      );
-                                    },
-                                    pageBuilder: (context, animation, secondaryAnimation) => const AppLayout(),
-                                  ),
-                                      (route) => false, // يمسح كل الراوتس السابقة
-                                );
-                              }
-                            },
-                            bgColor: ColorManager.primeColor,
-                            radiusColor: Colors.transparent,
-                            textButton: 'تسجيل الدخول',
-                            textColor: Colors.white,
-                          ),
-                          SizedBox(height: 20),
+                                }
+                              },
+                              bgColor: ColorManager.primeColor,
+                              radiusColor: Colors.transparent,
+                              textButton: 'تسجيل الدخول',
+                              textColor: Colors.white,
+                              isLoading: state is LoginLoading,
+                            );
+                          },
+                        ),
+
+                        SizedBox(height: 20),
                           loginButton(
                             onTap: () {
                                 Navigator.pushAndRemoveUntil(
@@ -278,29 +330,29 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                           Spacer(),
-                          Text(
-                            'أو قم بالتسجيل',
-                            style: StyleManager.primeStyle.copyWith(color: Color(0xFF475569)),
-                          ),
-                          SizedBox(height: 10),
-                          googleLoginButton(
-                            onTap: () {},
-                            bgColor: Colors.white,
-                            radiusColor: Color(0xFFE2E8F0),
-                            textButton: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text('دخول باستخدام جوجل', style: StyleManager.primeStyle),
-                                SizedBox(width: 10),
-                                SvgPicture.asset(
-                                  'assets/icons/google_icon.svg',
-                                  height: 24,
-                                  width: 24,
-                                ),
-                              ],
-                            ),
-                            widthBoarder: 2,
-                          ),
+                          // Text(
+                          //   'أو قم بالتسجيل',
+                          //   style: StyleManager.primeStyle.copyWith(color: Color(0xFF475569)),
+                          // ),
+                          // SizedBox(height: 10),
+                          // googleLoginButton(
+                          //   onTap: () {},
+                          //   bgColor: Colors.white,
+                          //   radiusColor: Color(0xFFE2E8F0),
+                          //   textButton: Row(
+                          //     mainAxisAlignment: MainAxisAlignment.center,
+                          //     children: [
+                          //       Text('دخول باستخدام جوجل', style: StyleManager.primeStyle),
+                          //       SizedBox(width: 10),
+                          //       SvgPicture.asset(
+                          //         'assets/icons/google_icon.svg',
+                          //         height: 24,
+                          //         width: 24,
+                          //       ),
+                          //     ],
+                          //   ),
+                          //   widthBoarder: 2,
+                          // ),
                           SizedBox(height: 40),
                         ],
                       ),

@@ -10,6 +10,7 @@ import 'package:flutter_portal/flutter_portal.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../shared/cubit/cubit.dart';
+import '../../shared/network/local/cashHelper.dart';
 import '../Center/addNewCenter.dart';
 import '../Services/servicesScreen.dart';
 
@@ -155,8 +156,13 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware{
                                     );
                               }),
                               SizedBox(height: 10,),
-                              _popupItem('تسجيل خروج', () {
+                              _popupItem('تسجيل خروج', () async {
                                 setState(() => isMenuOpen = false);
+                                await CacheHelper.saveBool(key: 'rememberMe', value: false);
+                                await CacheHelper.removeData(key: 'accessToken');
+                                await CacheHelper.removeData(key: 'refreshToken');
+                                await CacheHelper.removeData(key: 'email');
+                                await CacheHelper.removeData(key: 'password');
                                 Navigator.of(context, rootNavigator: true).push(
                                   MaterialPageRoute(
                                     builder:

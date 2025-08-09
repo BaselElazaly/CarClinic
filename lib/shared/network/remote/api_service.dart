@@ -7,7 +7,7 @@ class ApiService {
   ApiService(String token)
       : _dio = Dio(
     BaseOptions(
-      baseUrl: 'http://agri-lens.runasp.net/',
+      baseUrl: '',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer $token',

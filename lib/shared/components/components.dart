@@ -44,14 +44,21 @@ Widget loginButton({
   required Color radiusColor,
   required String textButton,
   required Color textColor,
+  bool isLoading = false,
   double widthBoarder = 1,
   List<BoxShadow>? boxShadow,
 }) => Material(
   color: Colors.transparent,
   child: InkWell(
-    onTap: onTap,
+    onTap: isLoading ? null : onTap,
     borderRadius: BorderRadius.circular(8),
-    child: Container(
+    child: isLoading
+        ? CircularProgressIndicator(
+          color: ColorManager.primeColor,
+          backgroundColor: Colors.transparent,
+          strokeWidth: 2,
+        )
+        : Container(
       width: double.infinity,
       height: 40,
       decoration: BoxDecoration(

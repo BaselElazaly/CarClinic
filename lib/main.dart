@@ -2,6 +2,7 @@
 import 'package:cars_project/modules/onBoardina/boardina_screen.dart';
 import 'package:cars_project/shared/bloc_observer.dart';
 import 'package:cars_project/shared/cubit/cubit.dart';
+import 'package:cars_project/shared/network/local/cashHelper.dart';
 import 'package:cars_project/shared/network/remote/dio_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -27,6 +28,7 @@ void main() async {
   //await prefs.setString('token', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoic3RyaW5nMSIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWVpZGVudGlmaWVyIjoiYWI1ZTdlZTYtNWEzZC00NmIxLWE1OGUtNWEyNWEwYzdkZDM0IiwianRpIjoiNzVjNmI4OTUtNWY3YS00MzM5LTgxNDEtNDczOTBhMmQyMTM3IiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiRmFybWVyIiwiZXhwIjoxNzgzMjg0Njg4LCJpc3MiOiJodHRwczovL2xvY2FsaG9zdDo3MTIyIiwiYXVkIjoiaHR0cHM6Ly9sb2NhbGhvc3Q6NzEyMiJ9.axmaTevNQEbE2ELByxXeGg-bDdFSCjJ5CI0EdT9VM6U');
   Bloc.observer = MyBlocObserver();
   DioHelper.init();
+  await CacheHelper.init();
   runApp(
     BlocProvider(
       create: (context) => AppCubit(),

@@ -1,4 +1,5 @@
 import 'package:cars_project/shared/cubit/states.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -12,10 +13,135 @@ import '../../modules/Home/home.dart';
 import '../../modules/Order/order.dart';
 import '../../modules/Services/servicesScreen.dart';
 import '../../modules/Vehicles/vehicles.dart';
+import '../network/local/cashHelper.dart';
+import '../network/remote/dio_helper.dart';
 
 // Cubit
 class AppCubit extends Cubit<AppStates> {
   AppCubit() : super(AppInitialStates());
+
+  //Login Methods
+  String? emailErrorMessage;
+  String? passwordErrorMessage;
+
+  Future<void> userLogin({
+    required String email,
+    required String password,
+    required bool rememberMe,
+  }) async {
+    emit(LoginLoading());
+
+    emailErrorMessage = null;
+    passwordErrorMessage = null;
+
+    Response? response;
+
+    try {
+      response = await DioHelper.postData(
+        url: 'Api/V1/Auth/SignIn',
+        data: {
+          "email": email,
+          "passward": password,
+        },
+      );
+
+      final data = response?.data["data"];
+      final accessToken = data["accessToken"];
+      final refreshToken = data["refreshToken"]["refreshTokenstring"];
+
+      if (accessToken != null && accessToken.isNotEmpty) {
+        DioHelper.setToken(accessToken);
+      }
+
+      // لو فعل المستخدم "تذكرني" خزّن الحالة
+      if (rememberMe) {
+        await CacheHelper.saveBool(key: "rememberMe", value: true);
+        await CacheHelper.saveString(key: "email", value: email);
+        await CacheHelper.saveString(key: "password", value: password);
+        await CacheHelper.saveString(key: "accessToken", value: accessToken);
+        await CacheHelper.saveString(key: "refreshToken", value: refreshToken);
+      } else {
+        await CacheHelper.saveBool(key: "rememberMe", value: false);
+        await CacheHelper.removeData(key: "email");
+        await CacheHelper.removeData(key: "password");
+        await CacheHelper.removeData(key: "accessToken");
+        await CacheHelper.removeData(key: "refreshToken");
+      }
+
+
+
+
+      emit(LoginSuccess(accessToken, refreshToken));
+
+
+    } catch (e) {
+      if (e is DioError) {
+        final errorResponse = e.response;
+        final errorMsg = errorResponse?.data["message"] ?? "حصل خطأ";
+
+        if (errorMsg.contains("Email")) {
+          emailErrorMessage = errorMsg;
+        } else if (errorMsg.contains("Password")) {
+          passwordErrorMessage = errorMsg;
+        }
+
+        emit(LoginError(errorMsg));
+      } else {
+        emit(LoginError("حصل خطأ غير متوقع"));
+      }
+    }
+  }
+  void clearEmailError() {
+    emailErrorMessage = null;
+    emit(AppErrorCleared()); // State فاضي لتحديث الواجهة
+  }
+
+  void clearPasswordError() {
+    passwordErrorMessage = null;
+    emit(AppErrorCleared());
+  }
+
+
+
+  //Token Methods
+  Future<bool> validateAccessToken(String token) async {
+    try {
+      final response = await DioHelper.dio!.post(
+        'Api/V1/Auth/ValidateToken',
+        data: {'accessToken': token},
+      );
+      return response.data['succeeded'] == true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<Map<String, String>?> refreshTokens(String refreshToken) async {
+    try {
+      final response = await DioHelper.dio!.post(
+        'Api/V1/Auth/RefreshToken',
+        data: {'refreshToken': refreshToken},
+      );
+      if (response.data['succeeded'] == true) {
+        return {
+          'accessToken': response.data['data']['accessToken'],
+          'refreshToken': response.data['data']['refreshToken']['refreshTokenstring'],
+        };
+      } else {
+        return null;
+      }
+    } catch (e) {
+      return null;
+    }
+  }
+
+
+
+
+
+
+
+
 
   static AppCubit get(context) => BlocProvider.of(context);
    bool isButtonOff = true;
