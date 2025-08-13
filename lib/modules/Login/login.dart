@@ -266,6 +266,9 @@ class _LoginScreenState extends State<LoginScreen> {
                               );
                             } else if (state is LoginError) {
                               formkey.currentState?.validate();
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(state.error)),
+                              );
                               print(context.read<AppCubit>().passwordErrorMessage);
                               print(context.read<AppCubit>().emailErrorMessage);
                             }

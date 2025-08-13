@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../modules/Admin/Centers/centers.dart';
 import '../../modules/Admin/Settings/settings.dart';
@@ -13,6 +14,7 @@ import '../../modules/Home/home.dart';
 import '../../modules/Order/order.dart';
 import '../../modules/Services/servicesScreen.dart';
 import '../../modules/Vehicles/vehicles.dart';
+import '../components/constans.dart';
 import '../network/local/cashHelper.dart';
 import '../network/remote/dio_helper.dart';
 
@@ -41,7 +43,7 @@ class AppCubit extends Cubit<AppStates> {
         url: 'Api/V1/Auth/SignIn',
         data: {
           "email": email,
-          "passward": password,
+          "password": password,
         },
       );
 
@@ -79,9 +81,9 @@ class AppCubit extends Cubit<AppStates> {
         final errorResponse = e.response;
         final errorMsg = errorResponse?.data["message"] ?? "حصل خطأ";
 
-        if (errorMsg.contains("Email")) {
+        if (errorMsg.contains("البريد الإلكتروني")) {
           emailErrorMessage = errorMsg;
-        } else if (errorMsg.contains("Password")) {
+        } else if (errorMsg.contains("كلمة المرور")) {
           passwordErrorMessage = errorMsg;
         }
 
@@ -115,7 +117,6 @@ class AppCubit extends Cubit<AppStates> {
       return false;
     }
   }
-
   Future<Map<String, String>?> refreshTokens(String refreshToken) async {
     try {
       final response = await DioHelper.dio!.post(
@@ -135,6 +136,136 @@ class AppCubit extends Cubit<AppStates> {
     }
   }
 
+
+
+//Sign Up Methods
+  void userRegister({
+    required String firstName,
+    required String lastName,
+    required String email,
+    required String password,
+    required String phone,
+    required String district,
+    required String governorate,
+  }) {
+    emit(RegisterLoadingState());
+
+    DioHelper.postData(
+      url: REGISTER,
+      data: {
+        'firstName': firstName,
+        'lastName': lastName,
+        'email': email,
+        'password': password,
+        'phone': phone,
+        'district': district,
+        'governorate': governorate,
+      },
+    ).then((value) async {
+      print(value?.data);
+
+      // لو الرد فيه success = false أو message فيها تحذير
+      if (value?.data != null && value?.data['success'] == false) {
+        String errorMessage = value?.data['message'] ?? 'حدث خطأ غير متوقع';
+        emit(RegisterErrorState(errorMessage));
+        return;
+      }
+
+      await savePendingVerification(true);
+      await saveEmail(email);
+      emit(RegisterSuccessState());
+    }).catchError((error) {
+      String errorMessage = 'حدث خطأ أثناء التسجيل';
+
+      // لو الخطأ جاي من السيرفر (status code 400 أو 409)
+      if (error is DioException) {
+        if (error.response != null && error.response?.data != null) {
+          if (error.response?.data is Map &&
+              error.response?.data['message'] != null) {
+            errorMessage = error.response?.data['message'];
+          } else {
+            errorMessage = error.response?.statusMessage ?? errorMessage;
+          }
+        }
+      }
+
+      print(error.toString());
+      emit(RegisterErrorState(errorMessage));
+    });
+  }
+
+  Future<void> savePendingVerification(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('isPendingVerification', value);
+  }
+
+  Future<void> saveEmail(String email) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('pending_email', email);
+  }
+
+  Future<void> clearPendingVerification() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('isPendingVerification', false);
+  }
+
+
+
+//AuthCode Methods
+  String? serverErrorMessage;
+
+  void confirmEmailByCode({
+    required String email,
+    required String code,
+  }) {
+    emit(ConfirmEmailLoadingState());
+
+    DioHelper.postData(
+      url: "Api/V1/Auth/ConfirmEmailByCodeAsync",
+      data: {
+        "email": email,
+        "code": code,
+      },
+    ).then((value) async {
+      serverErrorMessage = null; // مسح أي خطأ سابق
+        await clearPendingVerification();
+      emit(ConfirmEmailSuccessState());
+    }).catchError((error) {
+      serverErrorMessage = "حدث خطأ ما";
+
+      if (error is DioException) {
+        if (error.response?.data != null) {
+          serverErrorMessage = error.response?.data["message"] ?? serverErrorMessage;
+        }
+      }
+
+      emit(ConfirmEmailErrorState(serverErrorMessage!));
+    });
+  }
+
+  void resentCode({required String email}) {
+    emit(ResentCodeLoadingState());
+
+    DioHelper.postData(
+      url: "Api/V1/Auth/ResentCode",
+      data: {
+        "email": email,
+      },
+    ).then((value) {
+      print(value?.data);
+      emit(ResentCodeSuccessState());
+    }).catchError((error) {
+      String errorMsg = "حدث خطأ ما";
+
+      if (error is DioException) {
+        if (error.response?.data != null) {
+          errorMsg = error.response?.data["message"] ?? errorMsg;
+        }
+      }
+
+      emit(ResentCodeErrorState(errorMsg));
+    });
+  }
 
 
 

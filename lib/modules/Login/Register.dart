@@ -2,8 +2,11 @@ import 'package:cars_project/modules/Login/Verfication.dart';
 import 'package:cars_project/modules/Login/login.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../shared/components/components.dart';
+import '../../shared/cubit/cubit.dart';
+import '../../shared/cubit/states.dart';
 import '../../shared/styles/colors.dart';
 import '../../shared/styles/styles.dart';
 
@@ -71,293 +74,334 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     double screenHeight = MediaQuery.of(context).size.height;
     double screenWidth = MediaQuery.of(context).size.width;
-    return Scaffold(
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight,
-                ),
-                child: IntrinsicHeight(
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 25),
-                    child: Form(
-                      key: formkey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          SizedBox(height: 10,),
-                          Align(
-                            alignment: Alignment.topLeft,
-                            child: InkWell(
-                              onTap: (){
-                                Navigator.pop(
-                                  context,
-                                  PageRouteBuilder(
-                                    transitionDuration: Duration(milliseconds: 300),
-                                    transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                                      return FadeTransition(
-                                        opacity: CurvedAnimation(
-                                          parent: animation,
-                                          curve: Curves.easeOut,
-                                        ),
-                                        child: child,
-                                      );
-                                    },
-                                    pageBuilder: (context, animation, secondaryAnimation) => LoginScreen(),
-                                  ),
-                                );
-                              },
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  CircleAvatar(
-                                    radius: 16,
-                                    backgroundColor: Color(0xFFF1F5F9),
-                                  ),
-                                  Icon(Icons.arrow_forward, size: 20, color: Color(0xFF475569),)
-                                ],
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: screenHeight * 0.05),
-                          Text(
-                            'انضم إلينا',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 28,
-                              color: ColorManager.primeColor,
-                            ),
-                          ),
-                          SizedBox(height: 30),
-                          customFormField(
-                              context: context,
-                              controller: firstNameController,
-                              hintText: null,
-                              headText: 'الاسم الأول',
-                              keyboardType: TextInputType.name,
-                              validator:  (String? value) {
-                                if (value == null || value.isEmpty) {
-                                  return 'من فضلك ادخل الاسم الأول';
-                                }
-                                return null;
-                              },),
-                          SizedBox(height: 16,),
-                          customFormField(
-                            context: context,
-                            controller: lastNameController,
-                            hintText: null,
-                            headText: 'الاسم الأخير',
-                            keyboardType: TextInputType.name,
-                            validator:  (String? value) {
-                              if (value == null || value.isEmpty) {
-                                return 'من فضلك ادخل الاسم الأخير';
-                              }
-                              return null;
-                            },),
-                          SizedBox(height: 16,),
-                          customFormField(
-                            context: context,
-                            formFieldKey: emailFieldKey,
-                            headText: 'البريد الإلكتروني',
-                            controller: emailController,
-                            isPassword: false,
-                            keyboardType: TextInputType.emailAddress,
-                            hintText: null,
-                            validator: (String? value) {
-                              if (value == null || value.isEmpty) {
-                                return 'من فضلك ادخل البريد الإلكتروني';
-                              }
-                              if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-                                return 'من فضلك ادخل ايميل صحيح';
-                              }
-                              return null;
-                            },
-                          ),
-                          SizedBox(height: 16,),
-                          customFormField(
-                            context: context,
-                            controller: phoneNumController,
-                            hintText: null,
-                            isContactField: true,
-                            headText: 'رقم التواصل',
-                            keyboardType: TextInputType.phone,
-                            validator:  (String? value) {
-                              if (value == null || value.isEmpty) {
-                                return 'من فضلك أدخل رقم للتواصل';
-                              }
-                              final isNumeric = RegExp(r'^[0-9]+$');
-                              if (!isNumeric.hasMatch(value)) {
-                                return 'رقم التواصل يجب أن يحتوي على أرقام فقط';
-                              }
-
-                              // طول الرقم
-                              if (value.length != 11) {
-                                return 'رقم التواصل يجب أن يكون 11 رقمًا';
-                              }
-                              if (!value.startsWith('01')) {
-                                return 'رقم التواصل يجب أن يبدأ بـ 01';
-                              }
-                              return null;
-                            },
-                          ),
-                          SizedBox(height: 16,),
-                          defaultFormField(
-                            context: context,
-                            formFieldKey: passwordFieldKey,
-                            controller: passwordController,
-                            hintText: 'يجب أن يحتوي على 8 أحرف.',
-                            headText: 'كلمة المرور',
-                            isObscureText: !isPasswordVisible,
-                            isPasswordField: true,
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                isPasswordVisible ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                                color: Color(0xFF475569),
-                              ),
-                              onPressed: () {
-                                setState(() {
-                                  isPasswordVisible = !isPasswordVisible;
-                                });
-                              },
-                            ),
-                            validator: (String? value) {
-                              if (value == null || value.isEmpty) {
-                                return 'من فضلك ادخل كلمة المرور';
-                              }
-                              if (value.length < 8) {
-                                return 'كلمة المرور يجب أن تكون 8 أحرف أو أكثر';
-                              }
-                              return null;
-                            },
-                          ),
-                          SizedBox(height: 16,),
-                          defaultFormField(
-                            context: context,
-                            formFieldKey: passwordFieldKey2,
-                            controller: password2Controller,
-                            hintText: 'يجب أن يحتوي على 8 أحرف.',
-                            headText: 'تأكيد كلمة المرور',
-                            isObscureText: !isPasswordVisible,
-                            isPasswordField: true,
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                isPasswordVisible ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                                color: Color(0xFF475569),
-                              ),
-                              onPressed: () {
-                                setState(() {
-                                  isPasswordVisible = !isPasswordVisible;
-                                });
-                              },
-                            ),
-                            validator: (String? value) {
-                              if (value == null || value.isEmpty) {
-                                return 'من فضلك ادخل كلمة المرور';
-                              }
-                              if (value != passwordController.text) {
-                                return 'كلمة المرور غير متطابقة';
-                              }
-                              return null;
-                            },
-                          ),
-                          SizedBox(height: 16,),
-                          defaultDropdownField(
-                              context: context,
-                              isHeadText: true,
-                              selectedValue: selectedGovernorate,
-                              items: districtsByGovernorate.keys.toList(),
-                              headText: 'المحافظة',
-                              validator: (value) => value == null ? 'برجاء اختيار المحافظة' : null,
-                            onChanged: (value) {
-                              setState(() {
-                                selectedGovernorate = value;
-                                selectedDistrict = null;
-                              });
-                            },),
-                          SizedBox(height: 16,),
-                          defaultDropdownField(
-                              context: context,
-                              isHeadText: true,
-                              selectedValue: selectedDistrict,
-                              items: selectedGovernorate != null
-                                  ? districtsByGovernorate[selectedGovernorate!]!
-                                  : [],
-                              headText: 'المنطقة',
-                              validator: (value) => value == null ? 'اختر المنطقة' : null,
-                            onChanged: (value) {
-                              setState(() {
-                                selectedDistrict = value;
-                              });
-                            },),
-                          SizedBox(height: 40,),
-                          loginButton(
-                            onTap: () {
-                              if (formkey.currentState?.validate() ?? false) {
-                                Navigator.push(
-                                  context,
-                                  PageRouteBuilder(
-                                    transitionDuration: Duration(milliseconds: 300),
-                                    transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                                      return FadeTransition(
-                                        opacity: CurvedAnimation(
-                                          parent: animation,
-                                          curve: Curves.easeOut, // زي ease-out
-                                        ),
-                                        child: child,
-                                      );
-                                    },
-                                    pageBuilder: (context, animation, secondaryAnimation) => VerificationScreen(emailText: emailController.text, isFromSignUp: true,),
-                                  ),
-                                );
-                              }
-                            },
-                            bgColor: ColorManager.primeColor,
-                            radiusColor: Colors.transparent,
-                            textButton: 'انضم إلينا',
-                            textColor: Colors.white,
-                          ),
-                          SizedBox(height: 20),
-                          Text.rich(
-                            textAlign: TextAlign.center,
-                            TextSpan(
-                              text: 'من خلال الاستمرار، فإنك توافق على ',
-                              style: StyleManager.primeStyle.copyWith(fontSize: 12, color: Color(0xFF475569)),
+    return BlocConsumer<AppCubit, AppStates>(
+        listener: (context, state) {
+          if (state is RegisterSuccessState) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Registered Successfully')),
+            );
+            // Navigate if needed
+            Navigator.push(
+              context,
+              PageRouteBuilder(
+                transitionDuration: Duration(milliseconds: 300),
+                transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                  return FadeTransition(
+                    opacity: CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOut, // زي ease-out
+                    ),
+                    child: child,
+                  );
+                },
+                pageBuilder: (context, animation, secondaryAnimation) => VerificationScreen(emailText: emailController.text, isFromSignUp: true,),
+              ),
+            );
+          }
+          if (state is RegisterErrorState) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.error)),
+            );
+          }
+        },
+        builder: (context, state) {
+          var cubit = AppCubit.get(context);
+          return Scaffold(
+            body: SafeArea(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: IntrinsicHeight(
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(horizontal: 25),
+                          child: Form(
+                            key: formkey,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                TextSpan(
-                                  text: 'شروط الخدمة وسياسة الخصوصية ',
-                                  style: StyleManager.primeStyle.copyWith(
-                                    fontSize: 12,
-                                    color: Color(0xFF475569),
-                                    decoration: TextDecoration.underline,
+                                SizedBox(height: 10,),
+                                Align(
+                                  alignment: Alignment.topLeft,
+                                  child: InkWell(
+                                    onTap: (){
+                                      Navigator.pop(
+                                        context,
+                                        PageRouteBuilder(
+                                          transitionDuration: Duration(milliseconds: 300),
+                                          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                                            return FadeTransition(
+                                              opacity: CurvedAnimation(
+                                                parent: animation,
+                                                curve: Curves.easeOut,
+                                              ),
+                                              child: child,
+                                            );
+                                          },
+                                          pageBuilder: (context, animation, secondaryAnimation) => LoginScreen(),
+                                        ),
+                                      );
+                                    },
+                                    child: Stack(
+                                      alignment: Alignment.center,
+                                      children: [
+                                        CircleAvatar(
+                                          radius: 16,
+                                          backgroundColor: Color(0xFFF1F5F9),
+                                        ),
+                                        Icon(Icons.arrow_forward, size: 20, color: Color(0xFF475569),)
+                                      ],
+                                    ),
                                   ),
-                                  recognizer: TapGestureRecognizer()..onTap = () {
+                                ),
+                                SizedBox(height: screenHeight * 0.05),
+                                Text(
+                                  'انضم إلينا',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 28,
+                                    color: ColorManager.primeColor,
+                                  ),
+                                ),
+                                SizedBox(height: 30),
+                                customFormField(
+                                  context: context,
+                                  controller: firstNameController,
+                                  hintText: null,
+                                  headText: 'الاسم الأول',
+                                  keyboardType: TextInputType.name,
+                                  validator:  (String? value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'من فضلك ادخل الاسم الأول';
+                                    }
+                                    return null;
+                                  },),
+                                SizedBox(height: 16,),
+                                customFormField(
+                                  context: context,
+                                  controller: lastNameController,
+                                  hintText: null,
+                                  headText: 'الاسم الأخير',
+                                  keyboardType: TextInputType.name,
+                                  validator:  (String? value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'من فضلك ادخل الاسم الأخير';
+                                    }
+                                    return null;
+                                  },),
+                                SizedBox(height: 16,),
+                                customFormField(
+                                  context: context,
+                                  formFieldKey: emailFieldKey,
+                                  headText: 'البريد الإلكتروني',
+                                  controller: emailController,
+                                  isPassword: false,
+                                  keyboardType: TextInputType.emailAddress,
+                                  hintText: null,
+                                  validator: (String? value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'من فضلك ادخل البريد الإلكتروني';
+                                    }
+                                    if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
+                                      return 'من فضلك ادخل ايميل صحيح';
+                                    }
+                                    return null;
                                   },
                                 ),
-                                TextSpan(
-                                  text: ' الخاصة بنا',
-                                  style: StyleManager.primeStyle.copyWith(
-                                    fontSize: 12,
-                                    color: Color(0xFF475569),
+                                SizedBox(height: 16,),
+                                customFormField(
+                                  context: context,
+                                  controller: phoneNumController,
+                                  hintText: null,
+                                  isContactField: true,
+                                  headText: 'رقم التواصل',
+                                  keyboardType: TextInputType.phone,
+                                  validator:  (String? value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'من فضلك أدخل رقم للتواصل';
+                                    }
+                                    final isNumeric = RegExp(r'^[0-9]+$');
+                                    if (!isNumeric.hasMatch(value)) {
+                                      return 'رقم التواصل يجب أن يحتوي على أرقام فقط';
+                                    }
+
+                                    // طول الرقم
+                                    if (value.length != 11) {
+                                      return 'رقم التواصل يجب أن يكون 11 رقمًا';
+                                    }
+                                    if (!value.startsWith('01')) {
+                                      return 'رقم التواصل يجب أن يبدأ بـ 01';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                                SizedBox(height: 16,),
+                                defaultFormField(
+                                  context: context,
+                                  formFieldKey: passwordFieldKey,
+                                  controller: passwordController,
+                                  hintText: 'يجب أن يحتوي على 8 أحرف.',
+                                  headText: 'كلمة المرور',
+                                  isObscureText: !isPasswordVisible,
+                                  isPasswordField: true,
+                                  suffixIcon: IconButton(
+                                    icon: Icon(
+                                      isPasswordVisible ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                                      color: Color(0xFF475569),
+                                    ),
+                                    onPressed: () {
+                                      setState(() {
+                                        isPasswordVisible = !isPasswordVisible;
+                                      });
+                                    },
+                                  ),
+                                  validator: (String? value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'من فضلك ادخل كلمة المرور';
+                                    }
+                                    if (value.length < 8) {
+                                      return 'كلمة المرور يجب أن تكون 8 أحرف أو أكثر';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                                SizedBox(height: 16,),
+                                defaultFormField(
+                                  context: context,
+                                  formFieldKey: passwordFieldKey2,
+                                  controller: password2Controller,
+                                  hintText: 'يجب أن يحتوي على 8 أحرف.',
+                                  headText: 'تأكيد كلمة المرور',
+                                  isObscureText: !isPasswordVisible,
+                                  isPasswordField: true,
+                                  suffixIcon: IconButton(
+                                    icon: Icon(
+                                      isPasswordVisible ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                                      color: Color(0xFF475569),
+                                    ),
+                                    onPressed: () {
+                                      setState(() {
+                                        isPasswordVisible = !isPasswordVisible;
+                                      });
+                                    },
+                                  ),
+                                  validator: (String? value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'من فضلك ادخل كلمة المرور';
+                                    }
+                                    if (value != passwordController.text) {
+                                      return 'كلمة المرور غير متطابقة';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                                SizedBox(height: 16,),
+                                defaultDropdownField(
+                                  context: context,
+                                  isHeadText: true,
+                                  selectedValue: selectedGovernorate,
+                                  items: districtsByGovernorate.keys.toList(),
+                                  headText: 'المحافظة',
+                                  validator: (value) => value == null ? 'برجاء اختيار المحافظة' : null,
+                                  onChanged: (value) {
+                                    print('Governorate selected: $value');
+                                    setState(() {
+                                      selectedGovernorate = value;
+                                      selectedDistrict = null;
+                                    });
+                                  },),
+                                SizedBox(height: 16,),
+                                defaultDropdownField(
+                                  context: context,
+                                  isHeadText: true,
+                                  selectedValue: selectedDistrict,
+                                  items: selectedGovernorate != null
+                                      ? districtsByGovernorate[selectedGovernorate!]!
+                                      : [],
+                                  headText: 'المنطقة',
+                                  validator: (value) => value == null ? 'اختر المنطقة' : null,
+                                  onChanged: (value) {
+                                    print('District selected: $value');
+                                    setState(() {
+                                      selectedDistrict = value;
+                                    });
+                                  },),
+                                SizedBox(height: 40,),
+                                state is RegisterLoadingState
+                                    ? CircularProgressIndicator(color: ColorManager.primeColor,)
+                                    : loginButton(
+                                  onTap: () {
+                                    if (formkey.currentState?.validate() ?? false) {
+                                      print({
+                                        'firstName': firstNameController.text,
+                                        'lastName': lastNameController.text,
+                                        'email': emailController.text,
+                                        'password': passwordController.text,
+                                        'district': selectedDistrict,
+                                        'governorate': selectedGovernorate,
+                                        'phone': phoneNumController.text,
+                                      });
+
+                                      cubit.userRegister(
+                                        firstName: firstNameController.text,
+                                        lastName: lastNameController.text,
+                                        email: emailController.text,
+                                        password: passwordController.text,
+                                        district: selectedDistrict!,
+                                        governorate: selectedGovernorate!,
+                                        phone: phoneNumController.text,
+                                      );
+                                    }
+                                  },
+                                  bgColor: ColorManager.primeColor,
+                                  radiusColor: Colors.transparent,
+                                  textButton: 'انضم إلينا',
+                                  textColor: Colors.white,
+                                ),
+                                SizedBox(height: 20),
+                                Text.rich(
+                                  textAlign: TextAlign.center,
+                                  TextSpan(
+                                    text: 'من خلال الاستمرار، فإنك توافق على ',
+                                    style: StyleManager.primeStyle.copyWith(fontSize: 12, color: Color(0xFF475569)),
+                                    children: [
+                                      TextSpan(
+                                        text: 'شروط الخدمة وسياسة الخصوصية ',
+                                        style: StyleManager.primeStyle.copyWith(
+                                          fontSize: 12,
+                                          color: Color(0xFF475569),
+                                          decoration: TextDecoration.underline,
+                                        ),
+                                        recognizer: TapGestureRecognizer()..onTap = () {
+                                        },
+                                      ),
+                                      TextSpan(
+                                        text: ' الخاصة بنا',
+                                        style: StyleManager.primeStyle.copyWith(
+                                          fontSize: 12,
+                                          color: Color(0xFF475569),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
+                                SizedBox(height: 40,)
                               ],
                             ),
                           ),
-                          SizedBox(height: 40,)
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
-            );
-          },
-        ),
-      ),
+            ),
+          );
+        },
     );
   }
 }

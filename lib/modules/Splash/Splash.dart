@@ -3,6 +3,7 @@ import 'package:cars_project/layout/AppLayout.dart';
 import 'package:flutter/material.dart';
 import '../../shared/network/local/cashHelper.dart';
 import '../../shared/network/remote/dio_helper.dart';
+import '../Login/Verfication.dart';
 import '../onBoardina/boardina_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -22,6 +23,21 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<void> navigateToNextScreen() async {
     await Future.delayed(Duration(seconds: 2));
     print("navigateToNextScreen started");
+
+    // نقرأ الفلاج من الكاش
+    final isPendingVerification = CacheHelper.getBool(key: "isPendingVerification") ?? false;
+    final isPendingVerificationEmail = CacheHelper.getString(key: "pending_email") ?? '';
+
+
+    print("isPendingVerification: $isPendingVerification");
+    print("isPendingVerificationEmail: $isPendingVerificationEmail");
+
+    if (isPendingVerification) {
+      // لو لسه محتاج تفعيل، وده معناه انه سجل قبل كده بس مفعّلش
+      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => VerificationScreen(isFromSignUp: true, emailText: isPendingVerificationEmail,)));
+      return;
+    }
+
     final rememberMe = CacheHelper.getBool(key: "rememberMe");
     print("rememberMe: $rememberMe");
     final accessToken = CacheHelper.getString(key: "accessToken");

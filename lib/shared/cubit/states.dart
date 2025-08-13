@@ -33,3 +33,30 @@ class LoginError extends AppStates {
 
 class AppErrorCleared extends AppStates {}
 
+class RegisterLoadingState extends AppStates {}
+
+class RegisterSuccessState extends AppStates {}
+
+class RegisterErrorState extends AppStates {
+  final String error;
+  RegisterErrorState(this.error);
+}
+
+class ConfirmEmailLoadingState extends AppStates {}
+
+class ConfirmEmailSuccessState extends AppStates {}
+
+class ConfirmEmailErrorState extends AppStates {
+  final String error;
+  ConfirmEmailErrorState(this.error);
+}
+
+class ResentCodeLoadingState extends AppStates {}
+
+class ResentCodeSuccessState extends AppStates {}
+
+class ResentCodeErrorState extends AppStates {
+  final String error;
+  ResentCodeErrorState(this.error);
+}
+

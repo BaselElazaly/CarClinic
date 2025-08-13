@@ -1,11 +1,15 @@
 import 'dart:async';
 
 import 'package:cars_project/modules/Login/CreatePassword.dart';
+import 'package:cars_project/modules/onBoardina/boardina_screen.dart';
 import 'package:cars_project/shared/styles/styles.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../shared/components/components.dart';
+import '../../shared/cubit/cubit.dart';
+import '../../shared/cubit/states.dart';
 import '../../shared/styles/colors.dart';
 import 'login.dart';
 
@@ -93,7 +97,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                             alignment: Alignment.topLeft,
                             child: InkWell(
                               onTap: (){
-                                Navigator.pop(
+                                Navigator.push(
                                   context,
                                   PageRouteBuilder(
                                     transitionDuration: Duration(milliseconds: 300),
@@ -101,12 +105,12 @@ class _VerificationScreenState extends State<VerificationScreen> {
                                       return FadeTransition(
                                         opacity: CurvedAnimation(
                                           parent: animation,
-                                          curve: Curves.easeOut,
+                                          curve: Curves.easeOut, // زي ease-out
                                         ),
                                         child: child,
                                       );
                                     },
-                                    pageBuilder: (context, animation, secondaryAnimation) => LoginScreen(),
+                                    pageBuilder: (context, animation, secondaryAnimation) => BoardinaScreen(),
                                   ),
                                 );
                               },
@@ -185,6 +189,10 @@ class _VerificationScreenState extends State<VerificationScreen> {
                               if (value.length != 4) {
                                 return 'الكود يجب أن يحتوي علي 4 ارقام فقط';
                               }
+                              final errorFromServer = context.read<AppCubit>().serverErrorMessage;
+                              if (errorFromServer != null) {
+                                return errorFromServer;
+                              }
                               return null;
                             },
                           ),
@@ -203,7 +211,9 @@ class _VerificationScreenState extends State<VerificationScreen> {
                               InkWell(
                                 onTap: _canResend
                                     ? () {
-                                  print('إعادة إرسال');
+                                  AppCubit.get(context).resentCode(
+                                    email: widget.emailText.trim(),
+                                  );
                                   startTimer();
                                 }
                                     : null,
@@ -215,7 +225,8 @@ class _VerificationScreenState extends State<VerificationScreen> {
                                     fontSize: 14,
                                   ),
                                 ),
-                              ),
+                              )
+
                             ],
                           ),
                           SizedBox(height: 5),
@@ -228,36 +239,65 @@ class _VerificationScreenState extends State<VerificationScreen> {
                             ),
                           ),
                           Expanded(child: SizedBox()),
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 60),
-                            child: loginButton(
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 60),
+                        child: BlocConsumer<AppCubit, AppStates>(
+                          listener: (context, state) {
+                            if (state is ConfirmEmailSuccessState) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text("تم التحقق بنجاح "),
+                                  backgroundColor: Colors.green,
+                                  duration: Duration(seconds: 1), // مدة عرض الرسالة
+                                ),
+                              );
+                              Future.delayed(Duration(seconds: 1), (){
+                                Navigator.push(
+                                  context,
+                                  PageRouteBuilder(
+                                    transitionDuration: Duration(milliseconds: 300),
+                                    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                                      return FadeTransition(
+                                        opacity: CurvedAnimation(
+                                          parent: animation,
+                                          curve: Curves.easeOut,
+                                        ),
+                                        child: child,
+                                      );
+                                    },
+                                    pageBuilder: (context, animation, secondaryAnimation) =>
+                                    widget.isFromSignUp ? LoginScreen() : CreatePassword(),
+                                  ),
+                                );
+                              });
+                            } else if (state is ConfirmEmailErrorState) {
+                              // هنا تعرض رسالة الخطأ
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(state.error)),
+                              );
+                            }
+                          },
+                          builder: (context, state) {
+                            return loginButton(
                               onTap: () {
                                 if (formkey.currentState?.validate() ?? false) {
-                                  Navigator.push(
-                                    context,
-                                    PageRouteBuilder(
-                                      transitionDuration: Duration(milliseconds: 300),
-                                      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                                        return FadeTransition(
-                                          opacity: CurvedAnimation(
-                                            parent: animation,
-                                            curve: Curves.easeOut, // زي ease-out
-                                          ),
-                                          child: child,
-                                        );
-                                      },
-                                      pageBuilder: (context, animation, secondaryAnimation) => widget.isFromSignUp ? LoginScreen() : CreatePassword(),
-                                    ),
+                                  AppCubit.get(context).confirmEmailByCode(
+                                    email: widget.emailText.trim(),
+                                    code: codeController.text.trim(),
                                   );
                                 }
                               },
                               bgColor: ColorManager.primeColor,
                               radiusColor: Colors.transparent,
-                              textButton: 'التحقق',
+                              textButton: state is ConfirmEmailLoadingState
+                                  ? 'جار التحقق...'
+                                  : 'التحقق',
                               textColor: Colors.white,
-                            ),
-                          ),
-                        ],
+                            );
+                          },
+                        ),
+                      ),
+                      ],
                       ),
                     ),
                   ),
@@ -269,4 +309,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
       ),
     );
   }
+
 }
+
+
