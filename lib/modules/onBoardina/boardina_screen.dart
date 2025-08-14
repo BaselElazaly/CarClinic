@@ -13,6 +13,7 @@ class BoardinaScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: ColorManager.primeColor,
       body: LayoutBuilder(
         builder: (context, constraints) {
           return Padding(
